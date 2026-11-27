@@ -113,16 +113,43 @@ export async function testarChatbot(pergunta: string): Promise<Resultado<string>
   }
 }
 
+const DATA_URL_IMAGEM = /^data:image\/(png|jpeg|jpg|webp);base64,/i;
+const MAX_IMAGENS = 2;
+const MAX_BYTES_IMAGEM = 1.5 * 1024 * 1024;
+
+function limparImagens(imagens: unknown, permitir: boolean): string[] | undefined {
+  if (!permitir || !Array.isArray(imagens) || imagens.length === 0) return undefined;
+  const limpas: string[] = [];
+  for (const img of imagens.slice(0, MAX_IMAGENS)) {
+    if (typeof img !== "string" || !DATA_URL_IMAGEM.test(img)) {
+      throw new Error("Imagem inválida. Use PNG, JPEG ou WebP.");
+    }
+    const base64 = img.split(",", 2)[1] ?? "";
+    const bytes = Math.ceil((base64.length * 3) / 4);
+    if (bytes > MAX_BYTES_IMAGEM) throw new Error("Cada print pode ter no máximo cerca de 1,5 MB.");
+    limpas.push(img);
+  }
+  return limpas.length ? limpas : undefined;
+}
+
 export async function falarComEditor(
   mensagens: MensagemEditor[],
 ): Promise<Resultado<{ texto: string; propostas: Proposta[] }>> {
   try {
     await exigirLogin();
     if (!githubConfigurado()) return { ok: false, erro: "Configure GITHUB_TOKEN e GITHUB_REPO na Vercel." };
-    const limpas = mensagens
+    const filtradas = mensagens
       .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(-12)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      .slice(-12);
+    const indiceUltimaUser = filtradas.map((m) => m.role).lastIndexOf("user");
+    const limpas: MensagemEditor[] = filtradas.map((m, i) => ({
+      role: m.role,
+      content: m.content.slice(0, 2000),
+      imagens: limparImagens(m.imagens, i === indiceUltimaUser),
+    }));
+    if (limpas.length === 0 || limpas[limpas.length - 1].role !== "user") {
+      return { ok: false, erro: "Envie um pedido válido." };
+    }
     return { ok: true, dados: await conversarEditor(limpas) };
   } catch (e) {
     return falha(e);

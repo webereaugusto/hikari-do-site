@@ -250,14 +250,38 @@ function AbaChatbot(props: Props) {
 
 type ItemChat = MensagemEditor & { propostas?: Proposta[]; status?: "pendente" | "aplicada" | "descartada" };
 
+const MAX_PRINTS = 2;
+
+async function reduzirImagem(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const max = 1280;
+  const escala = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * escala));
+  const h = Math.max(1, Math.round(bitmap.height * escala));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close();
+    throw new Error("Não foi possível preparar o print.");
+  }
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+
 function AbaEditor({ github }: { github: Props["github"] }) {
   const [itens, setItens] = useState<ItemChat[]>([]);
   const [texto, setTexto] = useState("");
+  const [imagens, setImagens] = useState<string[]>([]);
+  const [arrastando, setArrastando] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [ultimo, setUltimo] = useState<{ mensagem: string; data: string; url: string } | null>(null);
   const [pensando, iniciarConversa] = useTransition();
   const [gravando, iniciarGravacao] = useTransition();
   const fim = useRef<HTMLDivElement>(null);
+  const arquivoRef = useRef<HTMLInputElement>(null);
 
   function atualizarStatus() {
     statusRepositorio().then((r) => r.ok && setUltimo(r.dados ?? null));
@@ -292,18 +316,39 @@ function AbaEditor({ github }: { github: Props["github"] }) {
     );
   }
 
+  async function anexarArquivos(lista: FileList | File[]) {
+    const arquivos = [...lista].filter((f) => f.type.startsWith("image/"));
+    if (arquivos.length === 0) return;
+    const vagas = MAX_PRINTS - imagens.length;
+    if (vagas <= 0) {
+      setAviso({ tipo: "erro", texto: `No máximo ${MAX_PRINTS} prints por mensagem.` });
+      return;
+    }
+    try {
+      const novas = await Promise.all(arquivos.slice(0, vagas).map(reduzirImagem));
+      setImagens((atual) => [...atual, ...novas].slice(0, MAX_PRINTS));
+      setAviso(null);
+    } catch {
+      setAviso({ tipo: "erro", texto: "Não foi possível ler o print." });
+    }
+  }
+
   function enviar() {
-    const pedido = texto.trim();
-    if (!pedido || pensando) return;
+    const pedido = texto.trim() || (imagens.length ? "Altere o que aparece neste print, conforme a imagem." : "");
+    if ((!pedido && imagens.length === 0) || pensando) return;
+    const prints = [...imagens];
     const historico: ItemChat[] = [
       ...itens.map((i) => (i.status === "pendente" ? { ...i, status: "descartada" as const } : i)),
-      { role: "user", content: pedido },
+      { role: "user", content: pedido, imagens: prints.length ? prints : undefined },
     ];
     setItens(historico);
     setTexto("");
+    setImagens([]);
     setAviso(null);
     iniciarConversa(async () => {
-      const r = await falarComEditor(historico.map(({ role, content }) => ({ role, content })));
+      const r = await falarComEditor(
+        historico.map(({ role, content, imagens: imgs }) => ({ role, content, imagens: imgs })),
+      );
       if (!r.ok) {
         setItens((atual) => [...atual, { role: "assistant", content: `Erro: ${r.erro}` }]);
         return;
@@ -375,7 +420,21 @@ function AbaEditor({ github }: { github: Props["github"] }) {
 
       <Mensagem aviso={aviso} />
 
-      <section className="flex min-h-[26rem] flex-col rounded-xl border border-stone-200 bg-white">
+      <section
+        className={`flex min-h-[26rem] flex-col rounded-xl border bg-white ${
+          arrastando ? "border-orange-500 ring-2 ring-orange-200" : "border-stone-200"
+        }`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setArrastando(true);
+        }}
+        onDragLeave={() => setArrastando(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setArrastando(false);
+          void anexarArquivos(e.dataTransfer.files);
+        }}
+      >
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {itens.length === 0 && (
             <div className="text-sm leading-relaxed text-stone-600">
@@ -384,7 +443,7 @@ function AbaEditor({ github }: { github: Props["github"] }) {
                 <li>Troque o WhatsApp para (19) 99999-1234</li>
                 <li>Oculte a seção de depoimentos</li>
                 <li>Mude a resposta de &quot;Quanto custa?&quot; para ...</li>
-                <li>Troque o título da aula experimental para ...</li>
+                <li>Cole um print (Ctrl+V) da área e diga o que mudar</li>
               </ul>
               <p className="mt-3">Nada é publicado sem você clicar em Confirmar.</p>
             </div>
@@ -396,6 +455,19 @@ function AbaEditor({ github }: { github: Props["github"] }) {
                   item.role === "user" ? "bg-orange-600 text-white" : "bg-stone-100 text-stone-900"
                 }`}
               >
+                {item.imagens && item.imagens.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {item.imagens.map((src, n) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={n}
+                        src={src}
+                        alt={`Print ${n + 1}`}
+                        className="max-h-28 rounded border border-white/30 object-contain"
+                      />
+                    ))}
+                  </div>
+                )}
                 {item.content}
               </div>
               {item.propostas && item.propostas.length > 0 && (
@@ -411,23 +483,77 @@ function AbaEditor({ github }: { github: Props["github"] }) {
           {pensando && <p className="text-sm text-stone-500">Lendo o site e preparando a alteração...</p>}
           <div ref={fim} />
         </div>
-        <div className="flex gap-2 border-t border-stone-200 p-3">
-          <textarea
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+        <div className="border-t border-stone-200 p-3">
+          {imagens.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {imagens.map((src, n) => (
+                <div key={n} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={`Anexo ${n + 1}`} className="h-16 w-auto rounded border border-stone-200 object-cover" />
+                  <button
+                    type="button"
+                    aria-label="Remover print"
+                    onClick={() => setImagens((atual) => atual.filter((_, i) => i !== n))}
+                    className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-stone-800 text-xs font-bold text-white"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex gap-2">
+            <input
+              ref={arquivoRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files) void anexarArquivos(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              title="Anexar print"
+              aria-label="Anexar print"
+              onClick={() => arquivoRef.current?.click()}
+              disabled={imagens.length >= MAX_PRINTS}
+              className={`${botaoSecundario} shrink-0 px-3`}
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l9.19-9.19a3.5 3.5 0 014.95 4.95l-9.2 9.19a1.5 1.5 0 01-2.12-2.12l8.49-8.49" />
+              </svg>
+            </button>
+            <textarea
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onPaste={(e) => {
+                const arquivos = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+                if (arquivos.length === 0) return;
                 e.preventDefault();
-                enviar();
-              }
-            }}
-            rows={2}
-            placeholder="O que você quer mudar no site?"
-            className={`${campo} mt-0 resize-none`}
-          />
-          <button type="button" onClick={enviar} disabled={pensando || !texto.trim()} className={`${botao} shrink-0`}>
-            Enviar
-          </button>
+                void anexarArquivos(arquivos);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  enviar();
+                }
+              }}
+              rows={2}
+              placeholder="O que mudar? Cole um print com Ctrl+V ou arraste a imagem."
+              className={`${campo} mt-0 resize-none`}
+            />
+            <button
+              type="button"
+              onClick={enviar}
+              disabled={pensando || (!texto.trim() && imagens.length === 0)}
+              className={`${botao} shrink-0`}
+            >
+              Enviar
+            </button>
+          </div>
         </div>
       </section>
     </div>
