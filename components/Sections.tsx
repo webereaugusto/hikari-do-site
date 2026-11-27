@@ -272,7 +272,7 @@ export function Semana() {
             modalidades e, no sábado, traga a família para treinar junto.
           </p>
           <WhatsAppButton tipo="geral" className="semana-cta mt-8">
-            Pedir a grade de horários
+            Pedir a grade de horários pelo nosso WhatsApp
           </WhatsAppButton>
         </Reveal>
 
