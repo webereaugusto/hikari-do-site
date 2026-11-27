@@ -1,0 +1,707 @@
+import { linkWhatsApp, site } from "@/content/site";
+import ChatButton from "./ChatButton";
+import Contador from "./Contador";
+import HeaderScroll from "./HeaderScroll";
+import Reveal from "./Reveal";
+import { WhatsAppIcon } from "./icons";
+
+const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+
+function WhatsAppButton({
+  tipo = "experimental",
+  children,
+  className = "btn btn-primary",
+  href,
+}: {
+  tipo?: "experimental" | "visita" | "geral";
+  children: React.ReactNode;
+  className?: string;
+  href?: string;
+}) {
+  return (
+    <a href={href ?? linkWhatsApp(tipo)} target="_blank" rel="noopener" className={className}>
+      <WhatsAppIcon />
+      {children}
+    </a>
+  );
+}
+
+function MarcaDagua({ className = "" }: { className?: string }) {
+  return (
+    <img
+      src="/img/simbolo.webp"
+      alt=""
+      aria-hidden
+      width={600}
+      height={484}
+      loading="lazy"
+      className={`pointer-events-none absolute w-[28rem] max-w-[80vw] select-none ${className}`}
+    />
+  );
+}
+
+export function Header() {
+  const links = [
+    { href: "#modalidades", texto: "Modalidades", visivel: site.secoes.modalidades },
+    { href: "#beneficios", texto: "Benefícios", visivel: site.secoes.beneficios },
+    { href: "#clube", texto: "O clube", visivel: site.secoes.clube },
+    { href: "#depoimentos", texto: "Depoimentos", visivel: site.secoes.depoimentos },
+    { href: "#regiao", texto: "Localização", visivel: site.secoes.regiao },
+    { href: "#duvidas", texto: "Dúvidas", visivel: site.secoes.faq },
+  ].filter((l) => l.visivel);
+  return (
+    <HeaderScroll>
+      <div className={`${container} flex h-16 items-center justify-between gap-4`}>
+        <a href="#topo" className="header-brand flex items-center gap-2.5" aria-label={`${site.nome}, voltar ao topo`}>
+          <img src="/img/simbolo.webp" alt="" width={56} height={45} className="h-11 w-14 object-contain" />
+          <span className="text-lg font-extrabold tracking-wide">HIKARI DO</span>
+        </a>
+        <nav className="header-nav hidden items-center gap-7 text-sm font-semibold lg:flex" aria-label="Seções">
+          {links.map((l) => (
+            <a key={l.href} href={l.href}>
+              {l.texto}
+            </a>
+          ))}
+        </nav>
+        <WhatsAppButton className="btn header-cta !min-h-10 !rounded-md !px-4 !py-2 !text-sm">
+          <span className="hidden sm:inline">Agendar aula</span>
+          <span className="sm:hidden">Agendar</span>
+        </WhatsAppButton>
+      </div>
+    </HeaderScroll>
+  );
+}
+
+export function Hero() {
+  const l = site.local;
+  return (
+    <section id="topo" className="hero-poster relative isolate overflow-hidden">
+      <picture>
+        <source media="(min-width: 1024px)" srcSet="/img/hero-arte.webp" width={1672} height={941} />
+        <img
+          src="/img/hero-arte-mobile.webp"
+          alt="Professor e aluno sorrindo durante um treino no tatame do Hikari Do"
+          width={960}
+          height={720}
+          fetchPriority="high"
+          className="hero-poster-art block aspect-[4/3] w-full object-cover lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto lg:h-full"
+        />
+      </picture>
+      <div className="hero-poster-shade" aria-hidden />
+      <div className={`${container} relative -mt-6 pb-12 lg:mt-0 lg:flex lg:min-h-[min(calc(100svh-9rem),44rem)] lg:items-center lg:py-20`}>
+        <div className="hero-in max-w-[34rem] lg:max-w-[29rem] xl:max-w-[34rem]">
+          <p className="flex items-center gap-4 text-sm font-extrabold tracking-[0.2em] text-hero-orange uppercase">
+            {l.bairro}, {l.cidade}
+            <span className="h-px w-20 bg-hero-orange" aria-hidden />
+          </p>
+          <h1 className="mt-4">
+            <span className="font-display block text-[clamp(3.6rem,8vw,7.25rem)] leading-[0.86] font-black tracking-tight uppercase italic">
+              <span className="block whitespace-nowrap text-hero-cream">O tatame</span>
+              <span className="block whitespace-nowrap text-hero-orange">é pra todos.</span>
+            </span>
+            <span className="mt-5 block text-xl leading-snug font-extrabold text-white sm:text-2xl lg:text-xl xl:text-2xl">
+              Aulas de Jiu-Jitsu, Judô, Kung Fu e Muay Thai
+            </span>
+          </h1>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">
+            Para crianças, adolescentes e adultos. De {site.dias.toLowerCase()}, no {l.clube}.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:w-max sm:flex-row">
+            <WhatsAppButton className="btn btn-primary !rounded-md whitespace-nowrap">Agendar aula experimental</WhatsAppButton>
+            <ChatButton className="btn btn-outline !rounded-md whitespace-nowrap">Tirar dúvidas com a IA</ChatButton>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Faixa() {
+  return (
+    <nav className="border-b border-charcoal/15 bg-hero-cream" aria-label="Modalidades">
+      <ul className={`${container} grid grid-cols-2 sm:grid-cols-4`}>
+        {site.modalidades.map((m) => (
+          <li
+            key={m.nome}
+            className="border-stone-900/20 nth-[-n+2]:border-b even:border-l sm:my-5 sm:nth-[-n+2]:border-b-0 sm:not-first:border-l"
+          >
+            <a
+              href="#modalidades"
+              className="font-display block py-4 text-center text-[clamp(1.5rem,3.2vw,2.5rem)] leading-none font-black tracking-tight text-stone-950 uppercase italic transition-colors hover:text-brand sm:py-1"
+            >
+              {m.nome}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function Sobre() {
+  return (
+    <section id="sobre" className="section-paper relative overflow-hidden py-20 md:py-28" aria-labelledby="sobre-titulo">
+      <div className={`${container} grid items-center gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-14`}>
+        <Reveal className="relative">
+          <span className="brush-stroke" aria-hidden />
+          <img
+            src="/img/sobre-familia.webp"
+            alt="Professor de faixa preta sorrindo para uma aluna sentados no tatame"
+            width={630}
+            height={755}
+            loading="lazy"
+            className="relative aspect-[5/6] w-full object-cover shadow-2xl shadow-black/20"
+          />
+        </Reveal>
+        <Reveal delay={100}>
+          <p className="font-display text-sm font-extrabold tracking-[0.18em] text-brand uppercase italic">
+            Sobre a escola
+          </p>
+          <h2
+            id="sobre-titulo"
+            className="font-display mt-3 text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.9] font-black tracking-tight text-charcoal uppercase italic"
+          >
+            Artes marciais para <span className="block text-brand">a família inteira.</span>
+          </h2>
+          <p className="mt-6 text-base leading-relaxed text-stone-800 md:text-lg">{site.sobre}</p>
+          <div className="mt-8 grid gap-8 border-t border-charcoal/80 pt-8 sm:grid-cols-3 sm:gap-0">
+            {site.pilares.map((p, i) => (
+              <Reveal
+                key={p.nome}
+                delay={i * 80}
+                className="sm:px-6 sm:first:pl-0 sm:last:pr-0 sm:not-first:border-l sm:border-charcoal/70"
+              >
+                <h3 className="font-display text-3xl font-black tracking-tight text-charcoal uppercase italic">
+                  {p.nome}
+                </h3>
+                <span className="mt-2 block h-1 w-12 bg-hero-orange" aria-hidden />
+                <p className="mt-4 text-sm leading-relaxed text-stone-800">{p.descricao}</p>
+              </Reveal>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Galeria() {
+  return (
+    <section className="section-equipe relative overflow-hidden" aria-labelledby="equipe-titulo">
+      <div className="equipe-painel relative z-10 px-5 pt-14 pb-10 sm:px-8 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:items-center lg:py-0">
+        <Reveal>
+          <h2
+            id="equipe-titulo"
+            className="font-display text-[clamp(2.6rem,9vw,3.6rem)] leading-[0.9] font-black tracking-[-0.01em] text-poster-cream uppercase italic lg:text-[clamp(2.4rem,4vw,4.4rem)] lg:whitespace-nowrap"
+          >
+            <span className="lg:block">Mais que treino:</span>{" "}
+            <span className="text-poster-orange lg:block">uma equipe</span> <span className="lg:block">no tatame.</span>
+          </h2>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-poster-cream/85 lg:max-w-[min(25rem,25vw)] lg:text-[1.05rem]">
+            Crianças, jovens e adultos treinando juntos, com respeito e evolução de verdade em cada faixa.
+          </p>
+        </Reveal>
+      </div>
+      <div className="equipe-foto">
+        <img
+          src="/img/turma.webp"
+          alt="Turma do Hikari Do reunida no tatame: professores, adultos e crianças de quimono com faixas de várias cores"
+          width={1600}
+          height={900}
+          loading="lazy"
+          className="block aspect-[16/9] w-full object-cover"
+        />
+      </div>
+    </section>
+  );
+}
+
+/** Faixa fotográfica da turma: foto em altura natural, pouco texto. */
+export function Turma() {
+  const t = site.turma;
+
+  return (
+    <section id="turma" className="section-foto-faixa relative overflow-hidden" aria-labelledby="turma-titulo">
+      <img
+        src={t.imagem}
+        alt={t.imagemAlt}
+        width={1600}
+        height={900}
+        loading="lazy"
+        className="block h-auto w-full"
+      />
+      <div className="foto-faixa-shade foto-faixa-shade-esquerda" aria-hidden />
+      <div className={`${container} pointer-events-none absolute inset-x-0 bottom-0 z-10 pb-10 md:inset-y-0 md:flex md:items-center md:pb-0`}>
+        <Reveal className="pointer-events-auto max-w-xl md:max-w-md lg:max-w-lg">
+          <p className="font-display text-sm font-extrabold tracking-[0.14em] text-poster-orange uppercase italic md:text-base">
+            {t.eyebrow}
+          </p>
+          <h2
+            id="turma-titulo"
+            className="font-display mt-2 text-[clamp(2.2rem,5vw,4rem)] leading-[0.92] font-black tracking-[-0.01em] text-poster-cream uppercase italic"
+          >
+            Várias faixas. <span className="text-poster-orange">Um só tatame.</span>
+          </h2>
+          <p className="mt-3 text-sm font-medium text-poster-cream/90 md:text-base">{t.subtitulo}</p>
+          <p className="absolute -left-[9999px] h-px w-px overflow-hidden">{t.texto}</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Semana() {
+  const dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  return (
+    <section className="section-semana relative overflow-hidden" aria-labelledby="semana-titulo">
+      <MarcaDagua className="-bottom-16 -left-20 w-[20rem] opacity-15 mix-blend-multiply" />
+      <div className={`${container} relative grid items-center md:grid-cols-[1.1fr_1fr] md:gap-10`}>
+        <Reveal className="pt-16 pb-12 md:py-24">
+          <p className="font-display text-base font-extrabold tracking-[0.12em] text-hero-cream uppercase italic md:text-lg">
+            Aulas a semana toda
+          </p>
+          <h2
+            id="semana-titulo"
+            className="font-display mt-2 text-[clamp(3rem,6vw,5rem)] leading-[0.88] font-black tracking-[-0.01em] text-hero-cream uppercase italic"
+          >
+            <span className="block">De segunda</span> <span className="block">a sábado,</span>{" "}
+            <span className="mt-1 block text-[0.68em] text-charcoal">sempre tem treino.</span>
+          </h2>
+          <p className="mt-6 max-w-[26rem] text-base leading-relaxed font-medium text-white md:text-lg">
+            Turmas em horários diferentes ao longo da semana. Escolha os dias que cabem na sua rotina, combine
+            modalidades e, no sábado, traga a família para treinar junto.
+          </p>
+          <WhatsAppButton tipo="geral" className="semana-cta mt-8">
+            Pedir a grade de horários
+          </WhatsAppButton>
+        </Reveal>
+
+        <div className="semana-grade-area -mx-5 px-5 pt-20 pb-16 sm:-mx-8 sm:px-8 md:mx-0 md:px-0 md:py-24">
+          <ul className="semana-grade grid grid-cols-3" aria-label="Dias com aula">
+            {dias.map((d) => (
+              <li key={d} className="semana-dia">
+                <span className="font-display relative block text-[clamp(2.1rem,9vw,3.6rem)] leading-none font-black text-hero-cream uppercase italic md:text-[clamp(2.2rem,4.2vw,3.6rem)]">
+                  <span className="semana-traco" aria-hidden />
+                  {d}
+                </span>
+                <span className="font-display mt-1 block text-[0.8rem] font-extrabold tracking-[0.06em] text-hero-cream uppercase italic sm:text-base">
+                  Tem aula
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Clube() {
+  const c = site.clube;
+  return (
+    <section id="clube" className="section-clube relative overflow-hidden" aria-labelledby="clube-titulo">
+      <div className={`${container} grid pt-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-x-6 lg:pt-0`}>
+        <Reveal className="lg:pt-20">
+          <p className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
+            O {site.local.clube}
+          </p>
+          <h2
+            id="clube-titulo"
+            className="font-display mt-2 text-[clamp(2.8rem,5.6vw,4.9rem)] leading-[0.88] font-black tracking-[-0.01em] text-hero-cream uppercase italic"
+          >
+            <span className="block">Treine no clube</span>{" "}
+            <span className="block text-poster-orange">mais antigo</span> <span className="block">do Brasil.</span>
+          </h2>
+          <p className="mt-6 max-w-[29rem] text-base leading-relaxed text-hero-cream/85 md:text-lg">{c.texto}</p>
+        </Reveal>
+
+        <figure className="clube-foto -mx-5 mt-10 sm:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:ml-0">
+          <div className="clube-foto-recorte">
+            <img
+              src="/img/clube.webp"
+              alt={`Área verde, piscina e ginásio do ${site.local.clube}, em ${site.local.bairro}`}
+              width={1400}
+              height={788}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+          <figcaption className="absolute inset-x-0 bottom-0 z-10 px-5 pb-7 pl-10 sm:px-8 sm:pl-12 lg:pb-10 lg:pl-14">
+            <span className="font-display block text-[clamp(1.9rem,3.6vw,3.1rem)] leading-none font-black text-hero-cream uppercase italic">
+              138 mil m² de natureza
+            </span>
+            <span className="mt-2 block text-sm font-medium text-hero-cream/85 italic md:text-base">
+              {site.local.bairro} · ambiente familiar e seguro
+            </span>
+          </figcaption>
+        </figure>
+
+        <Reveal delay={80} className="mt-10 pb-4 lg:mt-10 lg:pb-16">
+          <dl className="grid grid-cols-[auto_auto_auto] justify-start">
+            {c.destaques.slice(0, 3).map((d) => (
+              <div
+                key={d.valor}
+                className="flex max-w-[10rem] flex-col-reverse justify-end border-hero-cream/25 pr-3 not-first:border-l not-first:pl-3 sm:pr-6 sm:not-first:pl-6"
+              >
+                <dt className="mt-2 text-xs leading-snug text-hero-cream/75 sm:text-sm">{d.texto}</dt>
+                <dd className="font-display pr-1 text-[clamp(1.55rem,7vw,2.6rem)] leading-none font-black whitespace-nowrap text-poster-orange italic lg:text-[clamp(1.8rem,2.9vw,2.6rem)]">
+                  {d.valor}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+
+      <div className={`${container} pb-16 md:pb-20`}>
+        <div className="mt-8 grid border-t border-hero-cream/25 pt-8 md:grid-cols-2 lg:mt-0">
+          <Reveal className="pb-8 md:pr-10 md:pb-0">
+            <h3 className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
+              Localização
+            </h3>
+            <p className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-none font-extrabold text-hero-cream italic">
+              Rod. Heitor Penteado
+            </p>
+            <p className="mt-2 text-lg text-hero-cream/90">
+              Km 6 · {site.local.bairro}, {site.local.cidade}
+            </p>
+            <p className="mt-3 text-sm text-hero-cream/70">Acesso direto pela rodovia · Estacionamento no local</p>
+          </Reveal>
+
+          <Reveal
+            delay={80}
+            className="border-t border-hero-cream/25 pt-8 md:border-t-0 md:border-l md:pt-0 md:pl-10"
+          >
+            <h3 className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
+              Segurança
+            </h3>
+            <p className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-none font-extrabold text-hero-cream italic">
+              Estrutura de clube
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-hero-cream/80 md:text-base">
+              Longe do movimento da rua, com ambiente familiar e tranquilidade para as crianças.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div className="flex flex-1 gap-2" aria-hidden>
+                {["#f3ead8", "#2563eb", "#7c3aed", "#92400e", "#050505"].map((cor) => (
+                  <span
+                    key={cor}
+                    className="h-3 min-w-8 flex-1 -skew-x-12 border border-hero-cream/20"
+                    style={{ background: cor }}
+                  />
+                ))}
+              </div>
+              <p className="font-display text-sm font-bold tracking-[0.06em] text-hero-cream/70 uppercase italic">
+                Evolução faixa a faixa
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Depoimentos() {
+  const p = site.provaSocial;
+  return (
+    <section id="depoimentos" className="section-paper py-16 md:py-24" aria-labelledby="depoimentos-titulo">
+      <div className={container}>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <Reveal className="max-w-2xl">
+            <p className="font-display text-sm font-extrabold tracking-[0.14em] text-poster-orange uppercase italic md:text-base">
+              Depoimentos
+            </p>
+            <h2
+              id="depoimentos-titulo"
+              className="font-display mt-2 text-[clamp(2.3rem,5.6vw,4.6rem)] leading-[0.9] font-black tracking-[-0.01em] text-charcoal uppercase italic"
+            >
+              Quem treina, <span className="block text-poster-orange">recomenda.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={100}>
+            <p className="text-lg leading-none tracking-[0.18em] text-poster-orange" aria-hidden>
+              ★★★★★
+            </p>
+            <div className="mt-2 flex items-start">
+              <div className="pr-5 sm:pr-7">
+                <p className="font-display text-[clamp(2.2rem,4vw,2.8rem)] leading-none font-black text-charcoal italic">
+                  <Contador valor={4.9} decimais={1} />
+                </p>
+                <p className="mt-1.5 text-sm font-semibold text-charcoal/70">{p.avaliacoes}</p>
+              </div>
+              <div className="border-l border-charcoal/30 pl-5 sm:pl-7">
+                <p className="font-display text-[clamp(2.2rem,4vw,2.8rem)] leading-none font-black text-poster-orange italic">
+                  <Contador valor={200} prefixo="+" />
+                </p>
+                <p className="mt-1.5 max-w-[11rem] text-sm leading-snug font-semibold text-charcoal/70">
+                  alunos treinando com a gente
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="carousel carousel-depoimentos mt-10 gap-5 md:mt-12">
+          {p.depoimentos.map((d, i) => (
+            <Reveal key={d.nome} as="figure" delay={i * 70} className="depoimento-card card-lift flex flex-col">
+              <p className="text-base leading-none tracking-[0.22em] text-poster-orange" aria-label="5 estrelas">
+                ★★★★★
+              </p>
+              <blockquote className="mt-4 flex-1 text-base leading-relaxed font-medium text-charcoal/85">
+                “{d.texto}”
+              </blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-charcoal/20 pt-4">
+                <span className="depoimento-inicial" aria-hidden>
+                  {d.nome.charAt(0)}
+                </span>
+                <span>
+                  <strong className="font-display block text-xl leading-none font-extrabold tracking-tight text-charcoal uppercase italic">
+                    {d.nome}
+                  </strong>
+                  <span className="mt-1 block text-sm text-charcoal/65">{d.detalhe}</span>
+                </span>
+              </figcaption>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Experimental() {
+  const e = site.experimental;
+  return (
+    <section
+      id="experimental"
+      className="section-experimental relative overflow-hidden py-16 md:py-24"
+      aria-labelledby="experimental-titulo"
+    >
+      <div className={`${container} relative z-10`}>
+        <Reveal>
+          <p className="font-display text-lg font-extrabold tracking-[0.03em] text-poster-orange uppercase italic">
+            Aula experimental
+          </p>
+          <h2
+            id="experimental-titulo"
+            className="font-display mt-1 max-w-[52rem] text-[clamp(2.7rem,7.4vw,6rem)] leading-[0.88] font-black tracking-[-0.01em] text-[#141311] uppercase italic"
+          >
+            Sua primeira aula&nbsp;é <span className="block text-poster-orange">experimental.</span>
+          </h2>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed font-medium text-[#141311]/85 md:text-lg">{e.texto}</p>
+        </Reveal>
+
+        <ol className="experimental-passos mt-10 grid gap-8 md:mt-12 md:grid-cols-3 md:gap-0">
+          {e.passos.map((p, i) => (
+            <Reveal key={p.titulo} as="li" delay={i * 90} className="experimental-passo">
+              <span className="experimental-numero" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-display mt-3 text-[clamp(1.7rem,2.6vw,2.2rem)] leading-none font-black text-[#141311] uppercase italic">
+                {p.titulo}
+              </h3>
+              <p className="mt-3 max-w-[19rem] leading-relaxed text-[#141311]/85">{p.texto}</p>
+            </Reveal>
+          ))}
+        </ol>
+
+        <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-12" delay={200}>
+          <WhatsAppButton className="experimental-btn experimental-btn-principal">
+            Agendar minha aula experimental
+          </WhatsAppButton>
+          <WhatsAppButton tipo="visita" className="experimental-btn experimental-btn-contorno">
+            Prefiro agendar uma visita
+          </WhatsAppButton>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Regiao() {
+  const r = site.regiao;
+
+  return (
+    <section id="regiao" className="section-foto-faixa relative overflow-hidden" aria-labelledby="regiao-titulo">
+      <img
+        src={r.imagem}
+        alt={r.imagemAlt}
+        width={1400}
+        height={552}
+        loading="lazy"
+        className="block aspect-[5/2] h-auto w-full object-cover object-[center_28%]"
+      />
+      <div className="foto-faixa-shade foto-faixa-shade-meio" aria-hidden />
+      <div className={`${container} pointer-events-none absolute inset-0 z-10 flex items-center`}>
+        <Reveal className="pointer-events-auto max-w-3xl py-10">
+          <p className="font-display text-sm font-extrabold tracking-[0.14em] text-poster-orange uppercase italic md:text-base">
+            {r.eyebrow}
+          </p>
+          <h2
+            id="regiao-titulo"
+            className="font-display mt-2 text-[clamp(2rem,4.6vw,3.6rem)] leading-[0.95] font-black tracking-[-0.01em] text-poster-cream uppercase italic"
+          >
+            Agora que você já nos conhece,{" "}
+            <span className="text-poster-orange">vem treinar com a gente.</span>
+          </h2>
+          <p className="mt-3 text-sm font-medium text-poster-cream/90 md:text-base">{r.subtitulo}</p>
+          <p className="absolute -left-[9999px] h-px w-px overflow-hidden">{r.texto}</p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Onde() {
+  const l = site.local;
+  return (
+    <section id="onde" className="bg-white py-16 md:py-24" aria-labelledby="onde-titulo">
+      <div className={`${container} grid items-center gap-10 md:grid-cols-2`}>
+        <div>
+          <Reveal>
+            <p className="eyebrow">Fácil acesso</p>
+            <h2 id="onde-titulo" className="title mt-3">
+              Dentro do {l.clube}, em <span className="title-accent">{l.bairro}</span>.
+            </h2>
+            <address className="mt-5 text-lg leading-relaxed text-stone-600 not-italic">
+              {l.rua}, {l.bairro}, {l.cidade}/{l.estado}
+            </address>
+          </Reveal>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {site.acesso.map((a, i) => (
+              <Reveal key={a.titulo} as="li" delay={i * 70} className="border-l-4 border-brand pl-4">
+                <h3 className="font-extrabold">{a.titulo}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{a.texto}</p>
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal className="mt-8 flex flex-col gap-3 sm:flex-row" delay={200}>
+            <a href={l.mapaLink} target="_blank" rel="noopener" className="btn btn-primary">
+              Como chegar
+            </a>
+            <WhatsAppButton tipo="visita" className="btn btn-ghost">
+              Agendar uma visita
+            </WhatsAppButton>
+          </Reveal>
+        </div>
+        <Reveal delay={120} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <iframe
+            title={`Mapa do ${l.clube}`}
+            src={l.mapaEmbed}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="block h-80 w-full border-0 md:h-[26rem]"
+          />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Faq() {
+  return (
+    <section id="duvidas" className="bg-soft py-16 md:py-24" aria-labelledby="duvidas-titulo">
+      <div className={`${container} max-w-3xl`}>
+        <Reveal>
+          <p className="eyebrow">Dúvidas</p>
+          <h2 id="duvidas-titulo" className="title mt-3">
+            Perguntas <span className="title-accent">frequentes</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={80} className="faq mt-8 border-t border-stone-200">
+          {site.faq.map((f) => (
+            <details key={f.pergunta}>
+              <summary>{f.pergunta}</summary>
+              <p>{f.resposta}</p>
+            </details>
+          ))}
+        </Reveal>
+        <Reveal className="mt-8" delay={120}>
+          <ChatButton>Perguntar para a IA</ChatButton>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Chamada() {
+  return (
+    <section className="section-chamada relative overflow-hidden" aria-labelledby="chamada-titulo">
+      <span className="chamada-faixa" aria-hidden />
+      <span className="chamada-fundo" aria-hidden />
+      <div className="chamada-conteudo relative z-10 px-5 pt-16 pb-12 sm:px-8 lg:py-24">
+        <Reveal className="w-full">
+          <p className="flex items-center gap-3">
+            <img src="/img/simbolo.webp" alt="" width={600} height={484} loading="lazy" className="h-11 w-auto" />
+            <span className="text-xl font-extrabold tracking-tight text-poster-cream">HIKARI DO</span>
+          </p>
+          <h2
+            id="chamada-titulo"
+            className="font-display mt-6 text-[clamp(2.7rem,9.5vw,4rem)] leading-[0.9] font-black tracking-[-0.01em] text-poster-cream uppercase italic lg:text-[clamp(3rem,4.7vw,5.2rem)] lg:whitespace-nowrap"
+          >
+            <span className="lg:block">Sua primeira aula</span> <span className="lg:block">está a uma</span>{" "}
+            <span className="text-poster-orange lg:block">mensagem.</span>
+          </h2>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-poster-cream/85 md:text-lg">
+            Escolha a modalidade, agende a aula experimental e venha treinar no {site.nome}.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <WhatsAppButton className="chamada-btn chamada-btn-principal">Agendar aula experimental</WhatsAppButton>
+            <ChatButton className="chamada-btn chamada-btn-contorno">Conversar com a IA</ChatButton>
+          </div>
+        </Reveal>
+      </div>
+      <figure className="chamada-foto">
+        <img
+          src="/img/turma.webp"
+          alt="Turma do Hikari Do reunida no tatame, com professores, adultos e crianças"
+          width={1600}
+          height={900}
+          loading="lazy"
+          className="block aspect-[16/9] w-full object-cover lg:aspect-auto lg:h-full"
+        />
+      </figure>
+    </section>
+  );
+}
+
+export function Footer() {
+  const l = site.local;
+  return (
+    <footer className="section-chamada border-t border-poster-cream/25 pt-8 pb-32 text-sm text-poster-cream/75 md:pb-28">
+      <div className={`${container} flex flex-col gap-5 md:flex-row md:items-center md:justify-between`}>
+        <div className="flex items-center gap-4">
+          <img src="/img/logo-claro.webp" alt="" width={800} height={732} loading="lazy" className="h-14 w-auto" />
+          <p className="leading-relaxed">
+            <strong className="text-base text-poster-cream">{site.nome}</strong>
+            <br />
+            {l.clube}, {l.rua}, {l.bairro}, {l.cidade}/{l.estado}
+          </p>
+        </div>
+        <p className="flex flex-wrap gap-x-8 gap-y-2">
+          <a
+            href={linkWhatsApp("geral")}
+            target="_blank"
+            rel="noopener"
+            className="underline-offset-4 hover:text-poster-cream hover:underline"
+          >
+            WhatsApp {site.whatsapp.exibicao}
+          </a>
+          <a href="/llms.txt" className="underline-offset-4 hover:text-poster-cream hover:underline">
+            llms.txt
+          </a>
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+/** Barra fixa no celular: agendar experimental. */
+export function MobileCta() {
+  return (
+    <div className="mobile-cta">
+      <WhatsAppButton className="btn btn-primary !min-h-11 !text-sm">Agendar aula experimental</WhatsAppButton>
+    </div>
+  );
+}
