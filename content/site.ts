@@ -68,7 +68,7 @@ export const site = {
     proximos: ["Valinhos", "Vinhedo", "Paulínia", "Jaguariúna"],
     eyebrow: "Obrigado pela visita",
     titulo: "Agora que você já nos conhece, vem treinar com a gente.",
-    subtitulo: "A aula experimental é o próximo passo.",
+    subtitulo: "A aula experimental é o próximo passo! Venha nos conhecer!",
     texto:
       "A Hikari Do fica em Sousas, dentro do Clube Cultura, com fácil acesso para quem mora em Campinas, Joaquim Egídio, Valinhos, Vinhedo, Paulínia e cidades vizinhas. Professores e alunos no tatame, de verdade.",
     imagem: "/img/professores.webp",
