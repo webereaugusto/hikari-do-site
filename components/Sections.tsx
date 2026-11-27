@@ -419,7 +419,7 @@ export function Depoimentos() {
               Quem treina, <span className="block text-poster-orange">recomenda.</span>
             </h2>
           </Reveal>
-          <Reveal delay={100}>
+          <div>
             <p className="text-lg leading-none tracking-[0.18em] text-poster-orange" aria-hidden>
               ★★★★★
             </p>
@@ -439,7 +439,7 @@ export function Depoimentos() {
                 </p>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
 
         <div className="carousel carousel-depoimentos mt-10 gap-5 md:mt-12">
