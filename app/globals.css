@@ -1304,8 +1304,23 @@ section[id] {
     box-shadow: none;
   }
 
+  .chat-fechar {
+    background: rgba(255, 255, 255, 0.92);
+    color: #44403c;
+    border: 1px solid #e7e5e4;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(8px);
+  }
+
+  .chat-campo:focus,
+  .chat-campo:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
   .chat-lista {
-    padding: 1rem 0.9rem 1.25rem;
+    /* Espaço no início para a primeira mensagem não nascer embaixo do botão de fechar; some ao rolar. */
+    padding: 3.9rem 0.9rem 1.25rem;
     -webkit-overflow-scrolling: touch;
   }
 

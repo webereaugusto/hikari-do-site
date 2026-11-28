@@ -102,6 +102,9 @@ export default function Chat() {
       setMensagens([...historico, { role: "assistant", content: "" }]);
       setTexto("");
       setCarregando(true);
+      // Celular: o teclado abaixa ao enviar e a conversa ocupa a tela. No computador o foco fica no campo.
+      if (window.matchMedia(CELULAR).matches) campo.current?.blur();
+      else campo.current?.focus({ preventScroll: true });
 
       const responder = (resposta: string) =>
         setMensagens([...historico, { role: "assistant", content: resposta }]);
@@ -144,7 +147,16 @@ export default function Chat() {
           aria-label={`Chat com a assistente virtual do ${site.nome}`}
           className="chat-panel flex flex-col overflow-hidden sm:h-[min(34rem,calc(100svh-7rem))] sm:w-[23.5rem] sm:rounded-2xl"
         >
-          <header className="flex flex-none items-center justify-between border-b border-stone-200 px-4 py-3">
+          {/* Celular: sem faixa no topo, só um botão flutuante para fechar. */}
+          <button
+            type="button"
+            onClick={() => setAberto(false)}
+            aria-label="Fechar chat"
+            className="chat-fechar absolute top-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-full text-2xl leading-none sm:hidden"
+          >
+            ×
+          </button>
+          <header className="hidden flex-none items-center justify-between border-b border-stone-200 px-4 py-3 sm:flex">
             <div className="flex items-center gap-3">
               <img src="/img/simbolo.webp" alt="" width={44} height={36} className="h-9 w-11 object-contain" />
               <div>
@@ -215,7 +227,6 @@ export default function Chat() {
             onSubmit={(e) => {
               e.preventDefault();
               enviar(texto);
-              campo.current?.focus({ preventScroll: true });
             }}
           >
             <textarea
@@ -233,12 +244,10 @@ export default function Chat() {
               enterKeyHint="send"
               placeholder="Escreva sua pergunta"
               aria-label="Sua pergunta"
-              className="chat-campo min-w-0 flex-1 resize-none rounded-3xl bg-stone-100 px-4 py-2.5 text-stone-900 placeholder:text-stone-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="chat-campo min-w-0 flex-1 resize-none rounded-3xl bg-stone-100 px-4 py-2.5 text-stone-900 placeholder:text-stone-500 focus:outline-none sm:focus-visible:ring-2 sm:focus-visible:ring-brand"
             />
             <button
               type="submit"
-              // Mantém o foco no campo: o teclado do celular não fecha ao enviar.
-              onMouseDown={(e) => e.preventDefault()}
               disabled={carregando || !texto.trim()}
               aria-label="Enviar"
               className="grid h-11 w-11 flex-none place-items-center rounded-full bg-brand text-white disabled:opacity-40"
