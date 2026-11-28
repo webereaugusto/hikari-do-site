@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { linkWhatsApp, site, type MensagemWhatsApp } from "@/content/site";
 import { CHAT_EVENT } from "./ChatButton";
-import { SparkIcon, WhatsAppIcon } from "./icons";
+import { WhatsAppIcon } from "./icons";
 
 type Mensagem = { role: "user" | "assistant"; content: string };
 
@@ -204,26 +204,15 @@ export default function Chat() {
         </section>
       )}
 
-      <div className="flex items-center gap-3">
-        <a
-          href={linkWhatsApp("geral")}
-          target="_blank"
-          rel="noopener"
-          aria-label="Falar no WhatsApp"
-          className="wa-pulse grid h-13 w-13 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5"
-        >
-          <WhatsAppIcon className="h-6 w-6" />
-        </a>
-        <button
-          type="button"
-          onClick={() => setAberto((v) => !v)}
-          aria-expanded={aberto}
-          className="btn btn-primary !min-h-13 !rounded-full shadow-lg shadow-black/30"
-        >
-          <SparkIcon className="h-4 w-4" />
-          <span>{aberto ? "Fechar" : "Fale com a IA"}</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        aria-label={aberto ? "Fechar chat" : "Fale com a IA"}
+        className={`grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5 ${aberto ? "" : "wa-pulse"}`}
+      >
+        {aberto ? <span className="text-3xl leading-none">×</span> : <WhatsAppIcon className="h-7 w-7" />}
+      </button>
     </div>
   );
 }

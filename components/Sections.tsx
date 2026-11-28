@@ -63,10 +63,6 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <WhatsAppButton className="btn header-cta !min-h-10 !rounded-md !px-4 !py-2 !text-sm">
-          <span className="hidden sm:inline">Agendar aula</span>
-          <span className="sm:hidden">Agendar</span>
-        </WhatsAppButton>
       </div>
     </HeaderScroll>
   );
@@ -694,14 +690,5 @@ export function Footer() {
         </p>
       </div>
     </footer>
-  );
-}
-
-/** Barra fixa no celular: agendar experimental. */
-export function MobileCta() {
-  return (
-    <div className="mobile-cta">
-      <WhatsAppButton className="btn btn-primary !min-h-11 !text-sm">Agendar aula experimental</WhatsAppButton>
-    </div>
   );
 }

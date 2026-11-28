@@ -13,7 +13,6 @@ import {
   Galeria,
   Header,
   Hero,
-  MobileCta,
   Onde,
   Regiao,
   Semana,
@@ -46,7 +45,6 @@ export default function Page() {
         {s.regiao && <Regiao />}
       </main>
       <Footer />
-      <MobileCta />
       <Chat />
     </>
   );

@@ -310,16 +310,6 @@ section[id] {
   color: #f2491d;
 }
 
-.header-cta {
-  border: 1.5px solid #f2491d;
-  background: transparent;
-  color: #ffffff;
-}
-
-.header-cta:hover {
-  background: #f2491d;
-}
-
 /* ---------- Papel creme e pincelada (seção Sobre) ---------- */
 
 .section-paper {
@@ -1235,47 +1225,6 @@ section[id] {
   }
   100% {
     opacity: 0;
-  }
-}
-
-/* ---------- Barra fixa no celular ---------- */
-
-.mobile-cta {
-  display: none;
-}
-
-@media (max-width: 639px) {
-  .mobile-cta {
-    display: flex;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
-    background: rgba(20, 20, 20, 0.92);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .mobile-cta .btn {
-    flex: 1;
-  }
-
-  /* Espaço para a barra fixa + botão de IA. A bolha de WhatsApp some no celular:
-     a barra fixa já agenda a aula experimental. */
-  .chat-dock {
-    bottom: 5.2rem !important;
-  }
-
-  .chat-dock .wa-pulse {
-    display: none;
-  }
-
-  footer {
-    padding-bottom: 7.5rem !important;
   }
 }
 
