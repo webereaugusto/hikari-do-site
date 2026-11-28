@@ -53,8 +53,9 @@ export async function lerConfig({ semCache = false } = {}): Promise<ChatConfig> 
 
   const padrao = configPadrao();
   const salvo = await lerSalvo();
+  const chaveSalva = salvo?.openaiApiKey && chaveValida(salvo.openaiApiKey) ? salvo.openaiApiKey : "";
   const config: ChatConfig = {
-    openaiApiKey: salvo?.openaiApiKey || padrao.openaiApiKey,
+    openaiApiKey: chaveSalva || padrao.openaiApiKey,
     modelo: salvo?.modelo || padrao.modelo,
     baseConhecimento: salvo?.baseConhecimento?.trim() ? salvo.baseConhecimento : padrao.baseConhecimento,
     instrucoesExtras: salvo?.instrucoesExtras ?? "",
@@ -79,6 +80,11 @@ export async function salvarConfig(config: ChatConfig) {
     await fs.writeFile(CAMINHO_LOCAL, json, "utf8");
   }
   cache = null;
+}
+
+/** Chaves da OpenAI começam com "sk-". Barra, por exemplo, uma senha preenchida pelo navegador. */
+export function chaveValida(chave: string) {
+  return /^sk-[A-Za-z0-9_-]{20,}$/.test(chave.trim());
 }
 
 export function mascararChave(chave: string) {

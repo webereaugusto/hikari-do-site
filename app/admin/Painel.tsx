@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import type { MensagemEditor, Proposta } from "@/lib/editorSite";
 import {
   basePadrao,
@@ -98,6 +98,7 @@ export default function Painel(props: Props) {
 
 function AbaChatbot(props: Props) {
   const [chave, setChave] = useState("");
+  const [mascara, setMascara] = useState(props.chaveMascarada);
   const [modelo, setModelo] = useState(props.modelo);
   const [modelos, setModelos] = useState<string[]>(() =>
     MODELOS_RESERVA.includes(props.modelo) ? MODELOS_RESERVA : [props.modelo, ...MODELOS_RESERVA],
@@ -123,7 +124,7 @@ function AbaChatbot(props: Props) {
   }
 
   useEffect(() => {
-    if (props.chaveMascarada) buscarModelos();
+    if (mascara) buscarModelos();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -131,7 +132,10 @@ function AbaChatbot(props: Props) {
     iniciarSalvar(async () => {
       const r = await salvarChatbot({ chave, modelo, baseConhecimento: base, instrucoesExtras: extras });
       setAviso(r.ok ? { tipo: "ok", texto: r.msg ?? "Salvo." } : { tipo: "erro", texto: r.erro });
-      if (r.ok) setChave("");
+      if (r.ok) {
+        setChave("");
+        setMascara(r.dados ?? "");
+      }
     });
   }
 
@@ -160,14 +164,26 @@ function AbaChatbot(props: Props) {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="block text-sm font-semibold text-stone-700">
             Chave da API
+            {/* Campo de texto mascarado por CSS: como type="password" o navegador preenchia a senha do painel aqui. */}
             <input
-              type="password"
+              type="text"
+              name="openai-chave-api"
               value={chave}
               onChange={(e) => setChave(e.target.value)}
-              placeholder={props.chaveMascarada ? `Atual: ${props.chaveMascarada} (deixe vazio para manter)` : "sk-..."}
+              placeholder={mascara ? `Atual: ${mascara} (deixe vazio para manter)` : "sk-..."}
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              data-1p-ignore
+              data-lpignore="true"
+              data-form-type="other"
+              style={chave ? ({ WebkitTextSecurity: "disc" } as CSSProperties) : undefined}
               className={campo}
             />
+            <span className={`mt-1 block text-xs font-normal ${mascara ? "text-stone-500" : "text-red-600"}`}>
+              {mascara ? `Chave em uso: ${mascara}` : "Nenhuma chave válida salva. O chat do site está fora do ar."}
+            </span>
           </label>
           <div className="text-sm font-semibold text-stone-700">
             <label htmlFor="modelo">Modelo de IA</label>

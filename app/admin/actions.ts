@@ -4,7 +4,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { revalidatePath } from "next/cache";
 import { criarSessao, encerrarSessao, estaLogado, senhaCorreta } from "@/lib/adminAuth";
-import { configPadrao, lerConfig, salvarConfig } from "@/lib/chatConfig";
+import { chaveValida, configPadrao, lerConfig, mascararChave, salvarConfig } from "@/lib/chatConfig";
 import { aceitaRaciocinio, montarInstrucoes } from "@/lib/chatPrompt";
 import {
   aplicarPropostas,
@@ -45,18 +45,29 @@ export async function salvarChatbot(dados: {
   modelo: string;
   baseConhecimento: string;
   instrucoesExtras: string;
-}): Promise<Resultado> {
+}): Promise<Resultado<string>> {
   try {
     await exigirLogin();
+    const chaveNova = dados.chave.trim();
+    if (chaveNova && !chaveValida(chaveNova)) {
+      return { ok: false, erro: 'Essa não parece uma chave da OpenAI (deve começar com "sk-"). Nada foi salvo.' };
+    }
     const atual = await lerConfig({ semCache: true });
+    const openaiApiKey = chaveNova || atual.openaiApiKey;
     await salvarConfig({
-      openaiApiKey: dados.chave.trim() || atual.openaiApiKey,
+      openaiApiKey,
       modelo: dados.modelo.trim() || atual.modelo,
       baseConhecimento: dados.baseConhecimento.slice(0, 60_000),
       instrucoesExtras: dados.instrucoesExtras.slice(0, 4_000),
       atualizadoEm: new Date().toISOString(),
     });
-    return { ok: true, msg: "Configuração salva. O chat do site usa a nova versão em até 1 minuto." };
+    return {
+      ok: true,
+      dados: mascararChave(openaiApiKey),
+      msg: openaiApiKey
+        ? "Configuração salva. O chat do site usa a nova versão em até 1 minuto."
+        : "Configuração salva, mas ainda falta informar a chave da OpenAI.",
+    };
   } catch (e) {
     return falha(e);
   }

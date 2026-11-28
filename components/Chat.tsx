@@ -11,6 +11,8 @@ const SAUDACAO = `Olá! Sou a assistente virtual do ${site.nome}. Posso explicar
 const SEM_RESPOSTA = "Não consegui responder por aqui agora. Fale direto com a equipe: [WHATSAPP:geral]";
 const SUGESTOES = ["Como funciona a aula experimental?", "Onde fica a escola?", "Quais são os dias de aula?"];
 
+const CELULAR = "(max-width: 639px)";
+
 const MARCADOR = /\[WHATSAPP(?::(experimental|visita|geral))?\]/g;
 const ROTULOS: Record<MensagemWhatsApp, string> = {
   experimental: "Agendar aula experimental",
@@ -38,7 +40,8 @@ export default function Chat() {
   const [texto, setTexto] = useState("");
   const [carregando, setCarregando] = useState(false);
   const lista = useRef<HTMLDivElement>(null);
-  const campo = useRef<HTMLInputElement>(null);
+  const campo = useRef<HTMLTextAreaElement>(null);
+  const painel = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const abrir = () => setAberto(true);
@@ -48,15 +51,47 @@ export default function Chat() {
 
   useEffect(() => {
     if (!aberto) return;
-    campo.current?.focus({ preventScroll: true });
+    // No celular o teclado só sobe quando a pessoa toca no campo, como nos apps de chat.
+    if (!window.matchMedia(CELULAR).matches) campo.current?.focus({ preventScroll: true });
     const fechar = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
     window.addEventListener("keydown", fechar);
     return () => window.removeEventListener("keydown", fechar);
   }, [aberto]);
 
+  // Celular: o chat ocupa a tela toda e acompanha a área visível quando o teclado abre.
+  useEffect(() => {
+    if (!aberto || !window.matchMedia(CELULAR).matches) return;
+    const vv = window.visualViewport;
+    const raiz = document.documentElement;
+    const ajustar = () => {
+      const el = painel.current;
+      if (!el) return;
+      el.style.setProperty("--chat-h", `${vv?.height ?? window.innerHeight}px`);
+      el.style.setProperty("--chat-top", `${vv?.offsetTop ?? 0}px`);
+      lista.current?.scrollTo({ top: lista.current.scrollHeight });
+    };
+    ajustar();
+    vv?.addEventListener("resize", ajustar);
+    vv?.addEventListener("scroll", ajustar);
+    raiz.classList.add("chat-aberto");
+    return () => {
+      vv?.removeEventListener("resize", ajustar);
+      vv?.removeEventListener("scroll", ajustar);
+      raiz.classList.remove("chat-aberto");
+    };
+  }, [aberto]);
+
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight });
   }, [mensagens, aberto]);
+
+  // O campo cresce com o texto, até um limite.
+  useEffect(() => {
+    const el = campo.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [texto, aberto]);
 
   const enviar = useCallback(
     async (pergunta: string) => {
@@ -104,11 +139,12 @@ export default function Chat() {
     <div className="chat-dock fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       {aberto && (
         <section
+          ref={painel}
           role="dialog"
           aria-label={`Chat com a assistente virtual do ${site.nome}`}
-          className="chat-panel flex h-[min(34rem,calc(100svh-7rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl sm:w-[23.5rem]"
+          className="chat-panel flex flex-col overflow-hidden sm:h-[min(34rem,calc(100svh-7rem))] sm:w-[23.5rem] sm:rounded-2xl"
         >
-          <header className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
+          <header className="flex flex-none items-center justify-between border-b border-stone-200 px-4 py-3">
             <div className="flex items-center gap-3">
               <img src="/img/simbolo.webp" alt="" width={44} height={36} className="h-9 w-11 object-contain" />
               <div>
@@ -120,13 +156,13 @@ export default function Chat() {
               type="button"
               onClick={() => setAberto(false)}
               aria-label="Fechar chat"
-              className="grid h-9 w-9 place-items-center rounded-full text-xl text-stone-500 hover:bg-stone-100"
+              className="grid h-11 w-11 place-items-center rounded-full text-2xl text-stone-500 hover:bg-stone-100"
             >
               ×
             </button>
           </header>
 
-          <div ref={lista} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+          <div ref={lista} className="chat-lista min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
             {visiveis.map((m, i) => {
               const { texto: corpo, tipo } = separar(m.content);
               const esperando = m.role === "assistant" && !corpo && !tipo;
@@ -165,7 +201,7 @@ export default function Chat() {
                     key={s}
                     type="button"
                     onClick={() => enviar(s)}
-                    className="rounded-full border border-stone-300 px-3 py-1.5 text-left text-xs font-semibold text-stone-700 hover:border-brand"
+                    className="rounded-full border border-stone-300 px-4 py-2.5 text-left text-sm font-semibold text-stone-700 hover:border-brand sm:px-3 sm:py-1.5 sm:text-xs"
                   >
                     {s}
                   </button>
@@ -175,23 +211,34 @@ export default function Chat() {
           </div>
 
           <form
-            className="flex items-center gap-2 border-t border-stone-200 p-3"
+            className="chat-form flex flex-none items-end gap-2 border-t border-stone-200 p-3"
             onSubmit={(e) => {
               e.preventDefault();
               enviar(texto);
+              campo.current?.focus({ preventScroll: true });
             }}
           >
-            <input
+            <textarea
               ref={campo}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  enviar(texto);
+                }
+              }}
+              rows={1}
               maxLength={600}
+              enterKeyHint="send"
               placeholder="Escreva sua pergunta"
               aria-label="Sua pergunta"
-              className="h-11 min-w-0 flex-1 rounded-full bg-stone-100 px-4 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="chat-campo min-w-0 flex-1 resize-none rounded-3xl bg-stone-100 px-4 py-2.5 text-stone-900 placeholder:text-stone-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             />
             <button
               type="submit"
+              // Mantém o foco no campo: o teclado do celular não fecha ao enviar.
+              onMouseDown={(e) => e.preventDefault()}
               disabled={carregando || !texto.trim()}
               aria-label="Enviar"
               className="grid h-11 w-11 flex-none place-items-center rounded-full bg-brand text-white disabled:opacity-40"
@@ -209,7 +256,7 @@ export default function Chat() {
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-label={aberto ? "Fechar chat" : "Fale com a IA"}
-        className={`grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5 ${aberto ? "" : "wa-pulse"}`}
+        className={`grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5 ${aberto ? "max-sm:hidden" : "wa-pulse"}`}
       >
         {aberto ? <span className="text-3xl leading-none">×</span> : <WhatsAppIcon className="h-7 w-7" />}
       </button>
