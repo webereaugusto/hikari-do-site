@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Manrope } from "next/font/google";
+import { Barlow_Condensed, Knewave, Manrope } from "next/font/google";
 import { dadosEstruturados, site, urlDoSite } from "@/content/site";
 import "./globals.css";
 
@@ -14,6 +14,13 @@ const barlow = Barlow_Condensed({
   weight: ["700", "800", "900"],
   style: ["normal", "italic"],
   variable: "--font-barlow",
+  display: "swap",
+});
+
+const brush = Knewave({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-brush",
   display: "swap",
 });
 
@@ -117,7 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const jsonLd = dadosEstruturados();
 
   return (
-    <html lang="pt-BR" className={`${manrope.variable} ${barlow.variable}`}>
+    <html lang="pt-BR" className={`${manrope.variable} ${barlow.variable} ${brush.variable}`}>
       <head>
         <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

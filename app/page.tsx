@@ -14,6 +14,7 @@ import {
   Header,
   Hero,
   Onde,
+  Professores,
   Regiao,
   Semana,
   Sobre,
@@ -32,6 +33,7 @@ export default function Page() {
         {s.sobre && <Sobre />}
         {s.modalidades && <ModalidadesInterativas />}
         {s.semana && <Semana />}
+        {s.professores && <Professores />}
         {s.beneficios && <BeneficiosTabs />}
         {s.clube && <Clube />}
         {s.depoimentos && <Depoimentos />}

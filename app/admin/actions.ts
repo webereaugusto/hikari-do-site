@@ -12,7 +12,25 @@ import {
   type MensagemEditor,
   type Proposta,
 } from "@/lib/editorSite";
-import { desfazerUltimo, githubConfigurado, ultimoCommit } from "@/lib/github";
+import {
+  normalizarColunasProfessores,
+  type ColunasProfessores,
+  type Professor,
+} from "@/content/site";
+import { desfazerUltimo, githubConfigurado, PREFIXO_COMMIT, ultimoCommit } from "@/lib/github";
+import { gravarLinkMenu, lerLinkMenu } from "@/lib/linkMenu";
+import { validarLinkMenu, type LinkMenu } from "@/lib/linkMenuDados";
+import {
+  FOTO_PADRAO,
+  LIMITES,
+  apagarFoto,
+  gerarId,
+  lerCadastro,
+  listarProfessores,
+  salvarColunas,
+  salvarFoto,
+  salvarProfessores,
+} from "@/lib/professores";
 
 type Resultado<T = undefined> = { ok: true; dados?: T; msg?: string } | { ok: false; erro: string };
 
@@ -186,6 +204,165 @@ export async function desfazer(): Promise<Resultado<string>> {
     await exigirLogin();
     const commit = await desfazerUltimo();
     return { ok: true, dados: commit?.html_url, msg: "Última alteração desfeita. O site volta em 1 a 2 minutos." };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export type DadosProfessor = { nome: string; titulo: string; curriculo: string; fotoNova?: string };
+export type ListaProfessores = { lista: Professor[]; colunas: ColunasProfessores; link?: string };
+
+const PUBLICADO = githubConfigurado()
+  ? "Salvo. O site atualiza em 1 a 2 minutos."
+  : "Salvo no arquivo local content/professores.json.";
+
+/** Hora no título deixa cada alteração com mensagem própria, para o "Desfazer" não juntar duas. */
+function mensagemCommit(acao: string) {
+  const hora = new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  return `${PREFIXO_COMMIT} ${acao} (${hora})`;
+}
+
+function limparDados(dados: DadosProfessor) {
+  const nome = String(dados.nome ?? "").trim().slice(0, LIMITES.nome);
+  const titulo = String(dados.titulo ?? "").trim().slice(0, LIMITES.titulo);
+  const curriculo = String(dados.curriculo ?? "").trim().slice(0, LIMITES.curriculo);
+  if (!nome) throw new Error("Informe o nome do professor.");
+  if (!curriculo) throw new Error("Escreva o mini currículo.");
+  return { nome, titulo, curriculo };
+}
+
+async function respostaLista(lista: Professor[], link?: string): Promise<ListaProfessores> {
+  return { lista, colunas: (await lerCadastro()).colunas, link };
+}
+
+export async function listarProfessoresAdmin(): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const cadastro = await lerCadastro();
+    return { ok: true, dados: { lista: cadastro.itens, colunas: cadastro.colunas } };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function salvarColunasProfessores(colunas: number): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const valor = normalizarColunasProfessores(colunas);
+    const link = await salvarColunas(valor, mensagemCommit(`grade professores: ${valor} colunas`));
+    const cadastro = await lerCadastro();
+    revalidatePath("/");
+    return { ok: true, dados: { lista: cadastro.itens, colunas: cadastro.colunas, link }, msg: PUBLICADO };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function criarProfessor(dados: DadosProfessor): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const campos = limparDados(dados);
+    const lista = await listarProfessores();
+    const id = gerarId(campos.nome, lista.map((p) => p.id));
+    const msg = mensagemCommit(`adicionar professor ${campos.nome}`);
+    const foto = dados.fotoNova ? await salvarFoto(id, dados.fotoNova, msg) : FOTO_PADRAO;
+    const nova = [...lista, { id, ...campos, foto }];
+    const link = await salvarProfessores(nova, msg);
+    revalidatePath("/");
+    return { ok: true, dados: await respostaLista(nova, link), msg: PUBLICADO };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function editarProfessor(id: string, dados: DadosProfessor): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const campos = limparDados(dados);
+    const lista = await listarProfessores();
+    const atual = lista.find((p) => p.id === id);
+    if (!atual) return { ok: false, erro: "Professor não encontrado. Recarregue a página." };
+    const msg = mensagemCommit(`editar professor ${campos.nome}`);
+    const foto = dados.fotoNova ? await salvarFoto(id, dados.fotoNova, msg) : atual.foto;
+    const nova = lista.map((p) => (p.id === id ? { ...p, ...campos, foto } : p));
+    const link = await salvarProfessores(nova, msg);
+    if (foto !== atual.foto) await apagarFoto(atual.foto, msg);
+    revalidatePath("/");
+    return { ok: true, dados: await respostaLista(nova, link), msg: PUBLICADO };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function excluirProfessor(id: string): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const lista = await listarProfessores();
+    const alvo = lista.find((p) => p.id === id);
+    if (!alvo) return { ok: false, erro: "Professor não encontrado. Recarregue a página." };
+    const msg = mensagemCommit(`excluir professor ${alvo.nome}`);
+    const nova = lista.filter((p) => p.id !== id);
+    const link = await salvarProfessores(nova, msg);
+    await apagarFoto(alvo.foto, msg);
+    revalidatePath("/");
+    return { ok: true, dados: await respostaLista(nova, link), msg: PUBLICADO };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function moverProfessor(id: string, direcao: -1 | 1): Promise<Resultado<ListaProfessores>> {
+  try {
+    await exigirLogin();
+    const lista = await listarProfessores();
+    const de = lista.findIndex((p) => p.id === id);
+    const para = de + direcao;
+    if (de < 0 || para < 0 || para >= lista.length) {
+      return { ok: true, dados: await respostaLista(lista) };
+    }
+    const nova = [...lista];
+    [nova[de], nova[para]] = [nova[para], nova[de]];
+    const link = await salvarProfessores(nova, mensagemCommit(`reordenar professores`));
+    revalidatePath("/");
+    return { ok: true, dados: await respostaLista(nova, link), msg: PUBLICADO };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+const PUBLICADO_LINK = githubConfigurado()
+  ? "Salvo. O site atualiza em 1 a 2 minutos."
+  : "Salvo no arquivo local content/link-menu.json.";
+
+export type LinkMenuSalvo = LinkMenu & { commit?: string };
+
+export async function obterLinkMenu(): Promise<Resultado<LinkMenu>> {
+  try {
+    await exigirLogin();
+    return { ok: true, dados: await lerLinkMenu() };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function salvarLinkMenu(dados: { texto: string; url: string }): Promise<Resultado<LinkMenuSalvo>> {
+  try {
+    await exigirLogin();
+    const limpo = validarLinkMenu(dados);
+    const commit = await gravarLinkMenu(limpo, mensagemCommit(`link do menu: ${limpo.texto}`));
+    revalidatePath("/");
+    return { ok: true, dados: { ...limpo, commit }, msg: PUBLICADO_LINK };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+export async function excluirLinkMenu(): Promise<Resultado<LinkMenuSalvo>> {
+  try {
+    await exigirLogin();
+    const commit = await gravarLinkMenu({ texto: "", url: "" }, mensagemCommit("excluir link do menu"));
+    revalidatePath("/");
+    return { ok: true, dados: { texto: "", url: "", commit }, msg: PUBLICADO_LINK };
   } catch (e) {
     return falha(e);
   }

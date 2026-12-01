@@ -9,3 +9,6 @@ next-env.d.ts
 data/
 .env*
 !.env.example
+
+# Imagens originais (fonte dos WebP) — não vão para produção
+_originais/

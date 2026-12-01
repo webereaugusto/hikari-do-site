@@ -34,6 +34,44 @@ function separar(conteudo: string) {
   return { texto, tipo: tipo as MensagemWhatsApp | null };
 }
 
+function ChatBubbleIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M4.5 4.75A2.75 2.75 0 0 1 7.25 2h9.5A2.75 2.75 0 0 1 19.5 4.75v8.5A2.75 2.75 0 0 1 16.75 16H10.6l-3.86 3.22a.9.9 0 0 1-1.49-.68V16H7.25A2.75 2.75 0 0 1 4.5 13.25v-8.5Z" />
+    </svg>
+  );
+}
+
+function CtaAgendamento({ tipo }: { tipo: MensagemWhatsApp }) {
+  const primario = tipo === "visita" ? "visita" : "experimental";
+  const rotulo = tipo === "visita" ? ROTULOS.visita : ROTULOS.experimental;
+
+  return (
+    <div className="chat-cta">
+      <p className="chat-cta-titulo">
+        <span className="chat-cta-linha" aria-hidden />
+        <span>Seu primeiro passo no tatame</span>
+        <span className="chat-cta-linha" aria-hidden />
+      </p>
+      <a
+        href={linkWhatsApp(primario)}
+        target="_blank"
+        rel="noopener"
+        className="chat-cta-btn"
+      >
+        <WhatsAppIcon className="h-4 w-4" />
+        <span>{rotulo}</span>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+          <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </a>
+      <a href={linkWhatsApp("geral")} target="_blank" rel="noopener" className="chat-cta-link">
+        Falar no WhatsApp
+      </a>
+    </div>
+  );
+}
+
 export default function Chat() {
   const [aberto, setAberto] = useState(false);
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
@@ -90,7 +128,7 @@ export default function Chat() {
     const el = campo.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+    el.style.height = `${Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, 140)}px`;
   }, [texto, aberto]);
 
   const enviar = useCallback(
@@ -145,42 +183,48 @@ export default function Chat() {
           ref={painel}
           role="dialog"
           aria-label={`Chat com a assistente virtual do ${site.nome}`}
-          className="chat-panel flex flex-col overflow-hidden sm:h-[min(34rem,calc(100svh-7rem))] sm:w-[23.5rem] sm:rounded-2xl"
+          className="chat-panel flex flex-col overflow-hidden sm:h-[min(36rem,calc(100svh-6.5rem))] sm:w-[25.5rem]"
         >
-          {/* Celular: sem faixa no topo, só um botão flutuante para fechar. */}
-          <button
-            type="button"
-            onClick={() => setAberto(false)}
-            aria-label="Fechar chat"
-            className="chat-fechar absolute top-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-full text-2xl leading-none sm:hidden"
-          >
-            ×
-          </button>
-          <header className="hidden flex-none items-center justify-between border-b border-stone-200 px-4 py-3 sm:flex">
-            <div className="flex items-center gap-3">
-              <img src="/img/simbolo.webp" alt="" width={44} height={36} className="h-9 w-11 object-contain" />
-              <div>
-                <p className="text-sm font-extrabold">Assistente {site.nome}</p>
-                <p className="text-xs text-stone-500">Inteligência artificial · 24 horas</p>
+          <header className="chat-header">
+            <div className="chat-header-main">
+              <img src="/img/simbolo.webp" alt="" width={56} height={45} className="chat-logo" />
+              <div className="chat-header-texto min-w-0">
+                <p className="chat-eyebrow">Assistente virtual</p>
+                <p className="chat-brand">HIKARI DO</p>
+                <p className="chat-sub">Inteligência artificial · 24 horas</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setAberto(false)}
+                aria-label="Fechar chat"
+                className="chat-fechar"
+              >
+                ×
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setAberto(false)}
-              aria-label="Fechar chat"
-              className="grid h-11 w-11 place-items-center rounded-full text-2xl text-stone-500 hover:bg-stone-100"
-            >
-              ×
-            </button>
+            <img
+              src="/img/chat/ramo.webp"
+              alt=""
+              width={140}
+              height={70}
+              className="chat-ramo"
+              aria-hidden
+            />
+            <span className="chat-selo" aria-hidden />
+            <div className="chat-divisor" aria-hidden />
           </header>
 
-          <div ref={lista} className="chat-lista min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+          <div ref={lista} className="chat-lista min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain">
             {visiveis.map((m, i) => {
               const { texto: corpo, tipo } = separar(m.content);
               const esperando = m.role === "assistant" && !corpo && !tipo;
+              const agendamento = tipo === "experimental" || tipo === "visita";
               return (
-                <div key={i} className="flex flex-col gap-2">
+                <div key={i} className={`chat-msg chat-msg-${m.role}`}>
                   <div className={`chat-bubble ${m.role}`}>
+                    {m.role === "assistant" && !esperando && (
+                      <span className="chat-remetente">HIKARI DO</span>
+                    )}
                     {esperando ? (
                       <span className="typing" aria-label="Digitando">
                         <span />
@@ -188,18 +232,18 @@ export default function Chat() {
                         <span />
                       </span>
                     ) : (
-                      corpo
+                      <span className="chat-texto">{corpo}</span>
                     )}
                   </div>
-                  {tipo && (
+                  {agendamento && <CtaAgendamento tipo={tipo} />}
+                  {tipo === "geral" && (
                     <a
-                      href={linkWhatsApp(tipo)}
+                      href={linkWhatsApp("geral")}
                       target="_blank"
                       rel="noopener"
-                      className="btn btn-primary !min-h-11 self-start !px-5 !py-2 !text-sm"
+                      className="chat-cta-link chat-cta-link-solto"
                     >
-                      <WhatsAppIcon className="h-4 w-4" />
-                      {ROTULOS[tipo]}
+                      {ROTULOS.geral}
                     </a>
                   )}
                 </div>
@@ -207,14 +251,9 @@ export default function Chat() {
             })}
 
             {mensagens.length === 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="chat-sugestoes">
                 {SUGESTOES.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => enviar(s)}
-                    className="rounded-full border border-stone-300 px-4 py-2.5 text-left text-sm font-semibold text-stone-700 hover:border-brand sm:px-3 sm:py-1.5 sm:text-xs"
-                  >
+                  <button key={s} type="button" onClick={() => enviar(s)} className="chat-chip">
                     {s}
                   </button>
                 ))}
@@ -222,8 +261,12 @@ export default function Chat() {
             )}
           </div>
 
+          <div className="chat-paisagem" aria-hidden>
+            <img src="/img/chat/paisagem.webp" alt="" width={900} height={286} />
+          </div>
+
           <form
-            className="chat-form flex flex-none items-end gap-2 border-t border-stone-200 p-3"
+            className="chat-form flex flex-none items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               enviar(texto);
@@ -242,19 +285,20 @@ export default function Chat() {
               rows={1}
               maxLength={600}
               enterKeyHint="send"
-              placeholder="Escreva sua pergunta"
+              placeholder="Escreva sua pergunta..."
               aria-label="Sua pergunta"
-              className="chat-campo min-w-0 flex-1 resize-none rounded-3xl bg-stone-100 px-4 py-2.5 text-stone-900 placeholder:text-stone-500 focus:outline-none sm:focus-visible:ring-2 sm:focus-visible:ring-brand"
+              className="chat-campo min-w-0 flex-1 resize-none"
             />
             <button
               type="submit"
               disabled={carregando || !texto.trim()}
-              aria-label="Enviar"
-              className="grid h-11 w-11 flex-none place-items-center rounded-full bg-brand text-white disabled:opacity-40"
+              aria-label="Enviar mensagem"
+              className="chat-enviar"
             >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
+              <span className="chat-enviar-detalhe" aria-hidden />
             </button>
           </form>
         </section>
@@ -264,10 +308,10 @@ export default function Chat() {
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        aria-label={aberto ? "Fechar chat" : "Fale com a IA"}
-        className={`grid h-14 w-14 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5 ${aberto ? "max-sm:hidden" : "wa-pulse"}`}
+        aria-label={aberto ? "Fechar chat" : "Abrir assistente virtual"}
+        className={`chat-fab ${aberto ? "max-sm:hidden" : "wa-pulse"}`}
       >
-        {aberto ? <span className="text-3xl leading-none">×</span> : <WhatsAppIcon className="h-7 w-7" />}
+        {aberto ? <span className="text-3xl leading-none">×</span> : <ChatBubbleIcon />}
       </button>
     </div>
   );

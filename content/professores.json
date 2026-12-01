@@ -1,0 +1,33 @@
+{
+  "colunas": 4,
+  "itens": [
+    {
+      "id": "renato-fagiani",
+      "nome": "Renato Fagiani",
+      "titulo": "Faixa preta 3º grau · Jiu-Jitsu",
+      "curriculo": "Treina há mais de 20 anos e fundou a equipe de Jiu-Jitsu do Hikari Do. Campeão paulista e brasileiro master, forma alunos do primeiro dia no tatame até a faixa preta.",
+      "foto": "/img/professores/renato-fagiani-mx42eg87.webp"
+    },
+    {
+      "id": "akemi-tanaka",
+      "nome": "Akemi Tanaka",
+      "titulo": "Faixa preta 2º dan · Judô",
+      "curriculo": "Começou no judô aos 6 anos e competiu pela seleção paulista. Hoje se dedica às turmas kids, com foco em quedas seguras, coordenação e disciplina.",
+      "foto": "/img/professores/akemi-tanaka-mx42f2ao.webp"
+    },
+    {
+      "id": "marcos-lima",
+      "nome": "Marcos Lima",
+      "titulo": "Instrutor faixa preta · Kung Fu",
+      "curriculo": "Mais de 15 anos de Kung Fu estilo Shaolin do Norte. Trabalha bases, formas e flexibilidade com turmas de adolescentes e adultos, do iniciante ao avançado.",
+      "foto": "/img/professores/marcos-lima-mx42fyt1.webp"
+    },
+    {
+      "id": "carla-souza",
+      "nome": "Carla Souza",
+      "titulo": "Kru · Muay Thai",
+      "curriculo": "Ex-atleta profissional com 18 lutas, graduada Kru pela Confederação Brasileira. Comanda os treinos de condicionamento e defesa pessoal, com turma acolhedora para mulheres.",
+      "foto": "/img/professores/carla-souza-mx42gfby.webp"
+    }
+  ]
+}

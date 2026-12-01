@@ -4,6 +4,13 @@ import "server-only";
 export const ARQUIVOS_EDITAVEIS = ["content/site.ts", "components/Sections.tsx"] as const;
 export type ArquivoEditavel = (typeof ARQUIVOS_EDITAVEIS)[number];
 
+/** Arquivos gravados pela aba "Professores" do painel. */
+export const ARQUIVO_PROFESSORES = "content/professores.json";
+export const PASTA_FOTOS_PROFESSORES = "public/img/professores/";
+
+/** Arquivo gravado pela aba "Link do menu" do painel. */
+export const ARQUIVO_LINK_MENU = "content/link-menu.json";
+
 export const PREFIXO_COMMIT = "admin:";
 
 export function githubConfigurado() {
@@ -18,6 +25,33 @@ export function ehEditavel(caminho: string): caminho is ArquivoEditavel {
   return (ARQUIVOS_EDITAVEIS as readonly string[]).includes(caminho);
 }
 
+function ehFotoProfessor(caminho: string) {
+  return caminho.startsWith(PASTA_FOTOS_PROFESSORES) && /^[a-z0-9-]+\.(webp|svg)$/.test(caminho.slice(PASTA_FOTOS_PROFESSORES.length));
+}
+
+/** Tudo o que o painel pode gravar ou reverter no repositório. */
+function ehPermitido(caminho: string) {
+  return (
+    ehEditavel(caminho) ||
+    caminho === ARQUIVO_PROFESSORES ||
+    caminho === ARQUIVO_LINK_MENU ||
+    ehFotoProfessor(caminho)
+  );
+}
+
+function exigirPermitido(caminho: string) {
+  if (!ehPermitido(caminho)) throw new Error(`O painel não pode alterar ${caminho}.`);
+}
+
+class ErroGitHub extends Error {
+  constructor(
+    public status: number,
+    detalhe: string,
+  ) {
+    super(`GitHub respondeu ${status}: ${detalhe.slice(0, 200)}`);
+  }
+}
+
 async function api<T>(caminho: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}${caminho}`, {
     ...init,
@@ -29,31 +63,55 @@ async function api<T>(caminho: string, init?: RequestInit): Promise<T> {
     },
     cache: "no-store",
   });
-  if (!res.ok) {
-    const detalhe = await res.text().catch(() => "");
-    throw new Error(`GitHub respondeu ${res.status}: ${detalhe.slice(0, 200)}`);
-  }
+  if (!res.ok) throw new ErroGitHub(res.status, await res.text().catch(() => ""));
   return res.json() as Promise<T>;
 }
 
 export type ArquivoRemoto = { conteudo: string; sha: string };
 
-export async function lerArquivo(caminho: ArquivoEditavel, ref = branch()): Promise<ArquivoRemoto> {
-  const dados = await api<{ content: string; sha: string }>(
-    `/contents/${caminho}?ref=${encodeURIComponent(ref)}`,
-  );
-  return { conteudo: Buffer.from(dados.content, "base64").toString("utf8"), sha: dados.sha };
+async function lerBruto(caminho: string, ref = branch()): Promise<{ dados: Buffer; sha: string } | null> {
+  try {
+    const r = await api<{ content: string; sha: string }>(`/contents/${caminho}?ref=${encodeURIComponent(ref)}`);
+    return { dados: Buffer.from(r.content, "base64"), sha: r.sha };
+  } catch (e) {
+    if (e instanceof ErroGitHub && e.status === 404) return null;
+    throw e;
+  }
 }
 
-export async function gravarArquivo(caminho: ArquivoEditavel, conteudo: string, sha: string, mensagem: string) {
+export async function lerArquivo(
+  caminho: ArquivoEditavel | typeof ARQUIVO_PROFESSORES | typeof ARQUIVO_LINK_MENU,
+  ref = branch(),
+): Promise<ArquivoRemoto> {
+  const arquivo = await lerBruto(caminho, ref);
+  if (!arquivo) throw new Error(`Arquivo ${caminho} não encontrado no repositório.`);
+  return { conteudo: arquivo.dados.toString("utf8"), sha: arquivo.sha };
+}
+
+/** Cria ou atualiza um arquivo. Sem `sha`, o arquivo precisa ser novo. */
+export async function gravarArquivo(caminho: string, conteudo: string | Buffer, sha: string | undefined, mensagem: string) {
+  exigirPermitido(caminho);
+  const bytes = typeof conteudo === "string" ? Buffer.from(conteudo, "utf8") : conteudo;
   const dados = await api<{ commit: { sha: string; html_url: string } }>(`/contents/${caminho}`, {
     method: "PUT",
     body: JSON.stringify({
       message: mensagem,
-      content: Buffer.from(conteudo, "utf8").toString("base64"),
-      sha,
+      content: bytes.toString("base64"),
+      ...(sha ? { sha } : {}),
       branch: branch(),
     }),
+  });
+  return dados.commit;
+}
+
+/** Apaga um arquivo do repositório. Não faz nada se ele já não existir. */
+export async function apagarArquivo(caminho: string, mensagem: string) {
+  exigirPermitido(caminho);
+  const atual = await lerBruto(caminho);
+  if (!atual) return null;
+  const dados = await api<{ commit: { sha: string; html_url: string } }>(`/contents/${caminho}`, {
+    method: "DELETE",
+    body: JSON.stringify({ message: mensagem, sha: atual.sha, branch: branch() }),
   });
   return dados.commit;
 }
@@ -87,15 +145,20 @@ export async function desfazerUltimo() {
   const pai = grupo[grupo.length - 1].parents[0]?.sha;
   if (!pai) throw new Error("Commit sem versão anterior.");
 
-  const arquivos = [...new Set(grupo.flatMap((c) => (c.files ?? []).map((f) => f.filename)))].filter(ehEditavel);
+  const arquivos = [...new Set(grupo.flatMap((c) => (c.files ?? []).map((f) => f.filename)))].filter(ehPermitido);
   if (arquivos.length === 0) throw new Error("Nada para desfazer.");
 
   const titulo = mensagem.split("\n")[0].slice(PREFIXO_COMMIT.length).trim();
+  const mensagemDesfazer = `${PREFIXO_COMMIT} desfazer: ${titulo}`;
   let commit: { sha: string; html_url: string } | null = null;
   for (const arquivo of arquivos) {
-    const anterior = await lerArquivo(arquivo, pai);
-    const atual = await lerArquivo(arquivo);
-    commit = await gravarArquivo(arquivo, anterior.conteudo, atual.sha, `${PREFIXO_COMMIT} desfazer: ${titulo}`);
+    const anterior = await lerBruto(arquivo, pai);
+    if (anterior) {
+      const atual = await lerBruto(arquivo);
+      commit = await gravarArquivo(arquivo, anterior.dados, atual?.sha, mensagemDesfazer);
+    } else {
+      commit = (await apagarArquivo(arquivo, mensagemDesfazer)) ?? commit;
+    }
   }
   return commit;
 }

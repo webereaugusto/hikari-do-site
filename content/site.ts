@@ -1,6 +1,8 @@
 // Todo o conteúdo do site fica neste arquivo.
 // A página, o chat de IA e o /llms.txt leem daqui: mudou aqui, mudou em tudo.
 
+import listaProfessores from "./professores.json";
+
 export type Modalidade = {
   nome: string;
   descricao: string;
@@ -15,6 +17,42 @@ export type Modalidade = {
   /** Frase curta de foco da modalidade. */
   foco?: string;
 };
+
+/** Editado pela aba "Professores" do painel (/admin), que grava content/professores.json. */
+export type Professor = {
+  id: string;
+  nome: string;
+  /** Linha curta, ex.: "Faixa preta 3º grau · Jiu-Jitsu". */
+  titulo: string;
+  curriculo: string;
+  /** Caminho em public/img/professores. */
+  foto: string;
+};
+
+export const LIMITES_PROFESSOR = { nome: 60, titulo: 80, curriculo: 320 };
+export const COLUNAS_PROFESSORES = [2, 3, 4, 5] as const;
+export type ColunasProfessores = (typeof COLUNAS_PROFESSORES)[number];
+
+export type CadastroProfessores = {
+  colunas: ColunasProfessores;
+  itens: Professor[];
+};
+
+export function normalizarColunasProfessores(valor: unknown): ColunasProfessores {
+  const n = Number(valor);
+  return (COLUNAS_PROFESSORES as readonly number[]).includes(n) ? (n as ColunasProfessores) : 4;
+}
+
+export function lerCadastroProfessores(dados: unknown): CadastroProfessores {
+  if (Array.isArray(dados)) {
+    return { colunas: 4, itens: dados as Professor[] };
+  }
+  const obj = dados as { colunas?: unknown; itens?: Professor[] } | null;
+  return {
+    colunas: normalizarColunasProfessores(obj?.colunas),
+    itens: Array.isArray(obj?.itens) ? obj.itens : [],
+  };
+}
 
 export type Plano = {
   nome: string;
@@ -47,6 +85,7 @@ export const site = {
     sobre: true,
     modalidades: true,
     semana: true,
+    professores: true,
     beneficios: true,
     clube: true,
     depoimentos: true,
@@ -152,6 +191,19 @@ export const site = {
       foco: "Energia alta, fôlego e defesa pessoal.",
     },
   ] as Modalidade[],
+
+  // Cabeçalho da seção. A lista e as colunas são gerenciadas no painel (/admin).
+  professoresTexto: {
+    eyebrow: "Quem te ensina",
+    titulo: "Professores de verdade,",
+    destaque: "no tatame com você.",
+    texto:
+      "Faixas pretas e instrutores graduados que acompanham cada aluno de perto, do primeiro treino à próxima faixa.",
+  },
+  ...(() => {
+    const cadastro = lerCadastroProfessores(listaProfessores);
+    return { professores: cadastro.itens, professoresColunas: cadastro.colunas };
+  })(),
 
   // Preencha com os planos e valores. Enquanto estiver vazio,
   // o site e o chat respondem "consulte no WhatsApp".
@@ -447,6 +499,13 @@ export function resumoEmTexto() {
       linhas.push(`- ${m.nome}: ${m.descricao}${extras ? ` (${extras})` : ""}`);
     }
   }
+  if (site.professores.length > 0) {
+    linhas.push("");
+    linhas.push("## Professores");
+    for (const p of site.professores) {
+      linhas.push(`- ${p.nome} (${p.titulo}): ${p.curriculo}`);
+    }
+  }
   linhas.push("");
   linhas.push("## Benefícios");
   for (const b of site.beneficios) {
@@ -475,6 +534,7 @@ export function resumoEmTexto() {
   linhas.push("");
   linhas.push("## Seções do site");
   linhas.push(`- [Modalidades](${base}/#modalidades)`);
+  linhas.push(`- [Professores](${base}/#professores)`);
   linhas.push(`- [Benefícios](${base}/#beneficios)`);
   linhas.push(`- [O clube](${base}/#clube)`);
   linhas.push(`- [Aula experimental](${base}/#experimental)`);

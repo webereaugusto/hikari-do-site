@@ -1,7 +1,10 @@
 import { linkWhatsApp, site } from "@/content/site";
+import { lerLinkMenu, linkMenuAtivo } from "@/lib/linkMenu";
+import { lerCadastro } from "@/lib/professores";
 import ChatButton from "./ChatButton";
 import Contador from "./Contador";
 import HeaderScroll from "./HeaderScroll";
+import MenuNinja from "./MenuNinja";
 import Reveal from "./Reveal";
 import { WhatsAppIcon } from "./icons";
 
@@ -40,13 +43,20 @@ function MarcaDagua({ className = "" }: { className?: string }) {
   );
 }
 
-export function Header() {
+export async function Header() {
+  const personalizado = await lerLinkMenu();
   const links = [
     { href: "#modalidades", texto: "Modalidades", visivel: site.secoes.modalidades },
+    { href: "#professores", texto: "Professores", visivel: site.secoes.professores && site.professores.length > 0 },
     { href: "#beneficios", texto: "Benefícios", visivel: site.secoes.beneficios },
     { href: "#clube", texto: "O clube", visivel: site.secoes.clube },
-    { href: "#depoimentos", texto: "Depoimentos", visivel: site.secoes.depoimentos },
-    { href: "#regiao", texto: "Localização", visivel: site.secoes.regiao },
+    {
+      href: personalizado.url,
+      texto: personalizado.texto,
+      visivel: linkMenuAtivo(personalizado),
+      novaAba: true,
+    },
+    { href: "#onde", texto: "Localização", visivel: site.secoes.onde },
     { href: "#duvidas", texto: "Dúvidas", visivel: site.secoes.faq },
   ].filter((l) => l.visivel);
   return (
@@ -58,11 +68,16 @@ export function Header() {
         </a>
         <nav className="header-nav hidden items-center gap-7 text-sm font-semibold lg:flex" aria-label="Seções">
           {links.map((l) => (
-            <a key={l.href} href={l.href}>
+            <a
+              key={l.href}
+              href={l.href}
+              {...(l.novaAba ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
               {l.texto}
             </a>
           ))}
         </nav>
+        <MenuNinja links={links} whatsapp={linkWhatsApp("experimental")} />
       </div>
     </HeaderScroll>
   );
@@ -287,6 +302,64 @@ export function Semana() {
             ))}
           </ul>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export async function Professores() {
+  const t = site.professoresTexto;
+  const { itens, colunas } = await lerCadastro();
+  if (itens.length === 0) return null;
+  const caixa = colunas >= 5 ? "mx-auto w-full max-w-7xl px-5 sm:px-8" : container;
+  return (
+    <section id="professores" className="section-professores relative overflow-hidden" aria-labelledby="professores-titulo">
+      <div className={`${caixa} relative pt-28 pb-20 md:pt-32 md:pb-28`}>
+        <Reveal className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-10">
+          <div>
+            <p className="font-display text-base font-extrabold tracking-[0.12em] text-poster-orange uppercase italic md:text-lg">
+              {t.eyebrow}
+            </p>
+            <h2
+              id="professores-titulo"
+              className="font-display mt-2 text-[clamp(2.6rem,4.6vw,4rem)] leading-[0.88] font-black tracking-[-0.01em] text-hero-cream uppercase italic"
+            >
+              <span className="block">{t.titulo}</span>{" "}
+              <span className="block text-poster-orange">{t.destaque}</span>
+            </h2>
+          </div>
+          <p className="max-w-[26rem] text-base leading-relaxed font-medium text-hero-cream/85 md:justify-self-end md:text-lg">
+            {t.texto}
+          </p>
+        </Reveal>
+
+        <ul className={`professores-grade professores-cols-${colunas} mt-12 md:mt-16`}>
+          {itens.map((p, i) => (
+            <Reveal as="li" key={p.id} delay={i * 90} className="professor-card">
+              <div className="professor-foto">
+                <img
+                  src={p.foto}
+                  alt={`${p.nome}, ${p.titulo}, professor do ${site.nome}`}
+                  width={600}
+                  height={600}
+                  loading="lazy"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-5 lg:p-6">
+                <h3 className="font-display relative text-[clamp(1.55rem,2.4vw,2rem)] leading-[0.95] font-black text-hero-cream uppercase italic">
+                  <span className="semana-traco" aria-hidden />
+                  {p.nome}
+                </h3>
+                {p.titulo && (
+                  <p className="font-display mt-2 text-[clamp(0.85rem,1.4vw,1rem)] font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
+                    {p.titulo}
+                  </p>
+                )}
+                <p className="mt-3 text-sm leading-relaxed text-hero-cream/80">{p.curriculo}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );

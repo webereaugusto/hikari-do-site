@@ -13,6 +13,9 @@ import {
   statusRepositorio,
   testarChatbot,
 } from "./actions";
+import LinkMenuAdmin from "./LinkMenuAdmin";
+import ProfessoresAdmin from "./ProfessoresAdmin";
+import { type Aviso, Mensagem, botao, botaoSecundario, campo } from "./ui";
 
 const MODELOS_RESERVA = ["gpt-5-mini", "gpt-5-nano", "gpt-5", "gpt-4.1-mini", "gpt-4o-mini"];
 
@@ -25,31 +28,8 @@ type Props = {
   github: { repo: string; branch: string } | null;
 };
 
-type Aviso = { tipo: "ok" | "erro"; texto: string; link?: string } | null;
-
-const campo =
-  "mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-orange-500 focus:outline-none";
-const botao =
-  "rounded-md bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60";
-const botaoSecundario =
-  "rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60";
-
-function Mensagem({ aviso }: { aviso: Aviso }) {
-  if (!aviso) return null;
-  return (
-    <p className={`text-sm font-semibold ${aviso.tipo === "ok" ? "text-green-700" : "text-red-600"}`} role="status">
-      {aviso.texto}{" "}
-      {aviso.link && (
-        <a href={aviso.link} target="_blank" rel="noreferrer" className="underline">
-          ver commit
-        </a>
-      )}
-    </p>
-  );
-}
-
 export default function Painel(props: Props) {
-  const [aba, setAba] = useState<"chatbot" | "editor">("chatbot");
+  const [aba, setAba] = useState<"chatbot" | "editor" | "professores" | "link">("chatbot");
 
   return (
     <main className="min-h-screen bg-stone-100 text-stone-900">
@@ -71,6 +51,8 @@ export default function Painel(props: Props) {
           {(
             [
               ["chatbot", "Chatbot"],
+              ["professores", "Professores"],
+              ["link", "Link do menu"],
               ["editor", "Editar site"],
             ] as const
           ).map(([id, rotulo]) => (
@@ -90,7 +72,10 @@ export default function Painel(props: Props) {
       </header>
 
       <div className="mx-auto max-w-5xl px-5 py-8">
-        {aba === "chatbot" ? <AbaChatbot {...props} /> : <AbaEditor github={props.github} />}
+        {aba === "chatbot" && <AbaChatbot {...props} />}
+        {aba === "professores" && <ProfessoresAdmin github={props.github} />}
+        {aba === "link" && <LinkMenuAdmin github={props.github} />}
+        {aba === "editor" && <AbaEditor github={props.github} />}
       </div>
     </main>
   );
