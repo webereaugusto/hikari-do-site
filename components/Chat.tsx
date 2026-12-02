@@ -309,7 +309,7 @@ export default function Chat() {
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-label={aberto ? "Fechar chat" : "Abrir assistente virtual"}
-        className={`chat-fab ${aberto ? "max-sm:hidden" : "wa-pulse"}`}
+        className={`chat-fab ${aberto ? "" : "wa-pulse"}`}
       >
         {aberto ? <span className="text-3xl leading-none">×</span> : <ChatBubbleIcon />}
       </button>

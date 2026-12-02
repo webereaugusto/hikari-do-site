@@ -2492,6 +2492,11 @@ section[id] {
     overscroll-behavior: none;
   }
 
+  /* Chat em tela cheia: fecha pelo X do cabeçalho; o botão flutuante sai de cima do campo de envio. */
+  .chat-fab[aria-expanded="true"] {
+    display: none;
+  }
+
   .chat-panel {
     position: fixed;
     left: 0;
