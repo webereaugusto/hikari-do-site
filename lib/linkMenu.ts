@@ -2,24 +2,11 @@ import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { ARQUIVO_LINK_MENU, githubConfigurado, gravarArquivo, lerArquivo } from "./github";
-import { LINK_MENU_VAZIO, linkMenuAtivo, type LinkMenu } from "./linkMenuDados";
+import { interpretarLinksMenu, type LinksMenu } from "./linkMenuDados";
 
-export type { LinkMenu } from "./linkMenuDados";
-export { linkMenuAtivo } from "./linkMenuDados";
+export type { LinkMenu, LinksMenu } from "./linkMenuDados";
 
 const caminhoLocal = path.join(/* turbopackIgnore: true */ process.cwd(), ...ARQUIVO_LINK_MENU.split("/"));
-
-function interpretar(bruto: string): LinkMenu {
-  try {
-    const dados = JSON.parse(bruto) as { texto?: unknown; url?: unknown };
-    const texto = typeof dados.texto === "string" ? dados.texto.trim() : "";
-    const url = typeof dados.url === "string" ? dados.url.trim() : "";
-    if (!linkMenuAtivo({ texto, url })) return { ...LINK_MENU_VAZIO };
-    return { texto, url };
-  } catch {
-    return { ...LINK_MENU_VAZIO };
-  }
-}
 
 async function lerBruto(): Promise<string> {
   if (!githubConfigurado()) {
@@ -38,17 +25,20 @@ async function lerBruto(): Promise<string> {
   }
 }
 
-export async function lerLinkMenu(): Promise<LinkMenu> {
+/** Links do item "Links" do menu, na ordem de exibição. */
+export async function lerLinksMenu(): Promise<LinksMenu> {
   const bruto = await lerBruto();
-  return bruto ? interpretar(bruto) : { ...LINK_MENU_VAZIO };
+  if (!bruto) return [];
+  try {
+    return interpretarLinksMenu(JSON.parse(bruto));
+  } catch {
+    return [];
+  }
 }
 
-/** Grava o link do menu. Devolve o link do commit quando publica pelo GitHub. */
-export async function gravarLinkMenu(link: LinkMenu, mensagem: string): Promise<string | undefined> {
-  const dados: LinkMenu = linkMenuAtivo(link)
-    ? { texto: link.texto.trim(), url: link.url.trim() }
-    : { ...LINK_MENU_VAZIO };
-  const json = `${JSON.stringify(dados, null, 2)}\n`;
+/** Grava a lista (já validada). Devolve o link do commit quando publica pelo GitHub. */
+export async function gravarLinksMenu(links: LinksMenu, mensagem: string): Promise<string | undefined> {
+  const json = `${JSON.stringify({ links: interpretarLinksMenu({ links }) }, null, 2)}\n`;
   if (!githubConfigurado()) {
     await fs.writeFile(caminhoLocal, json, "utf8");
     return undefined;

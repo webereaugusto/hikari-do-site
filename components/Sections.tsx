@@ -1,10 +1,12 @@
 import { linkWhatsApp, site } from "@/content/site";
-import { lerLinkMenu, linkMenuAtivo } from "@/lib/linkMenu";
+import { lerLinksMenu } from "@/lib/linkMenu";
+import { TITULO_LINKS_MENU } from "@/lib/linkMenuDados";
 import { lerCadastro } from "@/lib/professores";
 import ChatButton from "./ChatButton";
 import Contador from "./Contador";
 import HeaderScroll from "./HeaderScroll";
-import MenuNinja from "./MenuNinja";
+import MenuLinks from "./MenuLinks";
+import MenuNinja, { type ItemMenu } from "./MenuNinja";
 import Reveal from "./Reveal";
 import { WhatsAppIcon } from "./icons";
 
@@ -44,21 +46,18 @@ function MarcaDagua({ className = "" }: { className?: string }) {
 }
 
 export async function Header() {
-  const personalizado = await lerLinkMenu();
-  const links = [
+  const externos = (await lerLinksMenu()).map((l) => ({ href: l.url, texto: l.texto }));
+  const itens: (ItemMenu & { visivel: boolean })[] = [
     { href: "#modalidades", texto: "Modalidades", visivel: site.secoes.modalidades },
     { href: "#professores", texto: "Professores", visivel: site.secoes.professores && site.professores.length > 0 },
     { href: "#beneficios", texto: "Benefícios", visivel: site.secoes.beneficios },
     { href: "#clube", texto: "O clube", visivel: site.secoes.clube },
-    {
-      href: personalizado.url,
-      texto: personalizado.texto,
-      visivel: linkMenuAtivo(personalizado),
-      novaAba: true,
-    },
+    // Item sem link próprio: os links cadastrados no painel aparecem abaixo dele.
+    { texto: TITULO_LINKS_MENU, filhos: externos, visivel: externos.length > 0 },
     { href: "#onde", texto: "Localização", visivel: site.secoes.onde },
     { href: "#duvidas", texto: "Dúvidas", visivel: site.secoes.faq },
-  ].filter((l) => l.visivel);
+  ];
+  const links: ItemMenu[] = itens.filter((l) => l.visivel).map(({ visivel: _, ...l }) => l);
   return (
     <HeaderScroll>
       <div className={`${container} flex h-16 items-center justify-between gap-4`}>
@@ -67,15 +66,15 @@ export async function Header() {
           <span className="text-lg font-extrabold tracking-wide">HIKARI DO</span>
         </a>
         <nav className="header-nav hidden items-center gap-7 text-sm font-semibold lg:flex" aria-label="Seções">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              {...(l.novaAba ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            >
-              {l.texto}
-            </a>
-          ))}
+          {links.map((l) =>
+            l.filhos ? (
+              <MenuLinks key={l.texto} titulo={l.texto} links={l.filhos} />
+            ) : (
+              <a key={l.href} href={l.href}>
+                {l.texto}
+              </a>
+            ),
+          )}
         </nav>
         <MenuNinja links={links} whatsapp={linkWhatsApp("experimental")} />
       </div>

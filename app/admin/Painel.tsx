@@ -54,7 +54,7 @@ export default function Painel(props: Props) {
             [
               ["chatbot", "Chatbot"],
               ["professores", "Professores"],
-              ["link", "Link do menu"],
+              ["link", "Links do menu"],
               ["editor", "Editar site"],
             ] as const
           ).map(([id, rotulo]) => (

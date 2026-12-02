@@ -25,9 +25,9 @@ import {
   type Professor,
 } from "@/content/site";
 import { desfazerUltimo, githubConfigurado, PREFIXO_COMMIT, ultimoCommit } from "@/lib/github";
-import { gravarLinkMenu, lerLinkMenu } from "@/lib/linkMenu";
+import { gravarLinksMenu, lerLinksMenu } from "@/lib/linkMenu";
 import { registrarFalha, registrarSucesso, verificarBloqueio } from "@/lib/tentativasLogin";
-import { validarLinkMenu, type LinkMenu } from "@/lib/linkMenuDados";
+import { validarLinksMenu, type LinksMenu } from "@/lib/linkMenuDados";
 import {
   FOTO_PADRAO,
   LIMITES,
@@ -348,35 +348,26 @@ const PUBLICADO_LINK = githubConfigurado()
   ? "Salvo. O site atualiza em 1 a 2 minutos."
   : "Salvo no arquivo local content/link-menu.json.";
 
-export type LinkMenuSalvo = LinkMenu & { commit?: string };
+export type LinksMenuSalvos = { links: LinksMenu; commit?: string };
 
-export async function obterLinkMenu(): Promise<Resultado<LinkMenu>> {
+export async function obterLinksMenu(): Promise<Resultado<LinksMenu>> {
   try {
     await exigirLogin();
-    return { ok: true, dados: await lerLinkMenu() };
+    return { ok: true, dados: await lerLinksMenu() };
   } catch (e) {
     return falha(e);
   }
 }
 
-export async function salvarLinkMenu(dados: { texto: string; url: string }): Promise<Resultado<LinkMenuSalvo>> {
+/** Grava a lista inteira de links do menu, na ordem recebida. Lista vazia tira o item "Links" do menu. */
+export async function salvarLinksMenu(lista: { texto: string; url: string }[]): Promise<Resultado<LinksMenuSalvos>> {
   try {
     await exigirLogin();
-    const limpo = validarLinkMenu(dados);
-    const commit = await gravarLinkMenu(limpo, mensagemCommit(`link do menu: ${limpo.texto}`));
+    const links = validarLinksMenu(lista);
+    const resumo = links.length ? `${links.length} link${links.length > 1 ? "s" : ""}` : "sem links";
+    const commit = await gravarLinksMenu(links, mensagemCommit(`links do menu: ${resumo}`));
     revalidatePath("/");
-    return { ok: true, dados: { ...limpo, commit }, msg: PUBLICADO_LINK };
-  } catch (e) {
-    return falha(e);
-  }
-}
-
-export async function excluirLinkMenu(): Promise<Resultado<LinkMenuSalvo>> {
-  try {
-    await exigirLogin();
-    const commit = await gravarLinkMenu({ texto: "", url: "" }, mensagemCommit("excluir link do menu"));
-    revalidatePath("/");
-    return { ok: true, dados: { texto: "", url: "", commit }, msg: PUBLICADO_LINK };
+    return { ok: true, dados: { links, commit }, msg: PUBLICADO_LINK };
   } catch (e) {
     return falha(e);
   }

@@ -1,4 +1,8 @@
 {
-  "texto": "Materiais",
-  "url": "https://google.com/"
+  "links": [
+    {
+      "texto": "Materiais",
+      "url": "https://google.com/"
+    }
+  ]
 }

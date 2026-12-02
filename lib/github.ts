@@ -8,7 +8,7 @@ export type ArquivoEditavel = (typeof ARQUIVOS_EDITAVEIS)[number];
 export const ARQUIVO_PROFESSORES = "content/professores.json";
 export const PASTA_FOTOS_PROFESSORES = "public/img/professores/";
 
-/** Arquivo gravado pela aba "Link do menu" do painel. */
+/** Arquivo gravado pela aba "Links do menu" do painel (sublinks do item "Links"). */
 export const ARQUIVO_LINK_MENU = "content/link-menu.json";
 
 export const PREFIXO_COMMIT = "admin:";

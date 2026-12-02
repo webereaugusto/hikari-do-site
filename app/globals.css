@@ -310,6 +310,88 @@ section[id] {
   color: #f2491d;
 }
 
+/* Item "Links" do menu: sem link próprio, abre a lista de links abaixo dele. */
+.menu-links {
+  position: relative;
+}
+
+.menu-links-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: rgba(255, 255, 255, 0.86);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.menu-links-botao:hover,
+.menu-links.is-open .menu-links-botao {
+  color: #f2491d;
+}
+
+.menu-links-seta {
+  width: 0.7rem;
+  height: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+.menu-links.is-open .menu-links-seta {
+  transform: rotate(180deg);
+}
+
+/* Ponte invisível entre o botão e a lista, para o mouse não "cair" no vão. */
+.menu-links-lista::before {
+  content: "";
+  position: absolute;
+  inset: -0.9rem 0 auto;
+  height: 0.9rem;
+}
+
+.menu-links-lista {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  left: 50%;
+  z-index: 40;
+  min-width: 13rem;
+  max-width: 18rem;
+  padding: 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid #d4330f;
+  border-radius: 0.5rem;
+  background: rgba(18, 18, 18, 0.97);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.75);
+  transform: translateX(-50%);
+  animation: menu-links-entra 0.18s ease-out;
+}
+
+.menu-links-lista[hidden] {
+  display: none;
+}
+
+.site-header .header-nav .menu-links-lista a {
+  display: block;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-header .header-nav .menu-links-lista a:hover,
+.site-header .header-nav .menu-links-lista a:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2491d;
+  outline: none;
+}
+
+@keyframes menu-links-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -0.35rem);
+  }
+}
+
 /* ---------- Menu mobile ninja ---------- */
 
 .ninja-aberto,
@@ -764,6 +846,39 @@ section[id] {
 
 .ninja-nav a:focus-visible {
   outline: none;
+}
+
+/* Grupo "Links" no menu do celular: título sem link e sublinks menores abaixo. */
+.ninja-grupo {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.4rem 0 0.15rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ninja-nav .ninja-sublinks {
+  gap: 0;
+  margin: 0 0 0.35rem 2.4rem;
+  border-left: 2px solid rgba(212, 51, 15, 0.7);
+}
+
+.ninja-nav .ninja-sublinks a {
+  display: block;
+  padding: 0.38rem 0 0.38rem 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  transition:
+    color 0.2s ease,
+    transform 0.25s ease;
+}
+
+.ninja-nav .ninja-sublinks a:hover,
+.ninja-nav .ninja-sublinks a:focus-visible,
+.ninja-nav .ninja-sublinks a:active {
+  color: #f2491d;
+  transform: translateX(0.3rem);
 }
 
 .ninja-rodape {

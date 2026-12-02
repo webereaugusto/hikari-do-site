@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WhatsAppIcon } from "./icons";
 
-type Link = { href: string; texto: string; novaAba?: boolean };
+/** Item do menu: link para uma seção, ou grupo sem link próprio com sublinks externos (abrem em nova aba). */
+export type ItemMenu =
+  | { href: string; texto: string; filhos?: undefined }
+  | { href?: undefined; texto: string; filhos: { href: string; texto: string }[] };
 
 const KANJI_NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 
@@ -21,7 +24,7 @@ function Shuriken({ className = "" }: { className?: string }) {
 }
 
 /** Menu mobile em tela cheia: corte de katana, bomba de fumaça e entrada ninja dos links. */
-export default function MenuNinja({ links, whatsapp }: { links: Link[]; whatsapp: string }) {
+export default function MenuNinja({ links, whatsapp }: { links: ItemMenu[]; whatsapp: string }) {
   const [aberto, setAberto] = useState(false);
   const [montado, setMontado] = useState(false);
   const primeiroLink = useRef<HTMLAnchorElement>(null);
@@ -101,18 +104,33 @@ export default function MenuNinja({ links, whatsapp }: { links: Link[]; whatsapp
                 </p>
                 <ul>
                   {links.map((l, i) => (
-                    <li key={l.href} style={{ "--i": i } as React.CSSProperties}>
-                      <a
-                        href={l.href}
-                        ref={i === 0 ? primeiroLink : undefined}
-                        onClick={fechar}
-                        {...(l.novaAba ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      >
-                        <span className="ninja-num" aria-hidden>
-                          {KANJI_NUM[i] ?? i + 1}
-                        </span>
-                        <span className="ninja-texto">{l.texto}</span>
-                      </a>
+                    <li key={l.href ?? l.texto} style={{ "--i": i } as React.CSSProperties}>
+                      {l.filhos ? (
+                        <>
+                          <span className="ninja-grupo" id={`ninja-grupo-${i}`}>
+                            <span className="ninja-num" aria-hidden>
+                              {KANJI_NUM[i] ?? i + 1}
+                            </span>
+                            <span className="ninja-texto">{l.texto}</span>
+                          </span>
+                          <ul className="ninja-sublinks" aria-labelledby={`ninja-grupo-${i}`}>
+                            {l.filhos.map((f) => (
+                              <li key={`${f.href}-${f.texto}`}>
+                                <a href={f.href} target="_blank" rel="noopener noreferrer" onClick={fechar}>
+                                  {f.texto}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : (
+                        <a href={l.href} ref={i === 0 ? primeiroLink : undefined} onClick={fechar}>
+                          <span className="ninja-num" aria-hidden>
+                            {KANJI_NUM[i] ?? i + 1}
+                          </span>
+                          <span className="ninja-texto">{l.texto}</span>
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
