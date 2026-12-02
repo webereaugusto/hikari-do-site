@@ -12,6 +12,7 @@ import {
   gravarArquivo,
   lerArquivo,
 } from "./github";
+import { problemaNoCodigo } from "./validarCodigo";
 
 export type Proposta = {
   arquivo: ArquivoEditavel;
@@ -108,9 +109,18 @@ export async function conversarEditor(mensagens: MensagemEditor[]) {
           }),
           execute: async ({ arquivo, trechoAtual, trechoNovo, resumo }) => {
             if (trechoAtual === trechoNovo) return { ok: false, erro: "O trecho novo é igual ao atual." };
-            const vezes = contar(await conteudo(arquivo), trechoAtual);
+            const atual = await conteudo(arquivo);
+            const vezes = contar(atual, trechoAtual);
             if (vezes === 0) return { ok: false, erro: "Trecho não encontrado. Leia o arquivo e copie o trecho exato." };
             if (vezes > 1) return { ok: false, erro: `Trecho aparece ${vezes} vezes. Use um trecho maior e único.` };
+            // Confere junto com as propostas anteriores do mesmo arquivo, como vai ser publicado.
+            let depois = atual;
+            for (const p of propostas) if (p.arquivo === arquivo) depois = depois.replace(p.trechoAtual, () => p.trechoNovo);
+            depois = depois.replace(trechoAtual, () => trechoNovo);
+            const problema = problemaNoCodigo(arquivo, atual, depois);
+            if (problema) {
+              return { ok: false, erro: `Proposta recusada: ${problema}. Mude só o texto e preserve aspas, chaves e tags.` };
+            }
             propostas.push({ arquivo, trechoAtual, trechoNovo, resumo });
             return { ok: true };
           },
@@ -150,6 +160,8 @@ export async function aplicarPropostas(propostas: Proposta[]) {
       }
       texto = texto.replace(p.trechoAtual, () => p.trechoNovo);
     }
+    const problema = problemaNoCodigo(arquivo, atual.conteudo, texto);
+    if (problema) throw new Error(`Nada foi publicado: ${problema}. Peça a alteração de novo com outras palavras.`);
     novos.push({ arquivo, texto, sha: atual.sha });
   }
 

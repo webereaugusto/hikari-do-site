@@ -20,7 +20,7 @@ import {
 
 export const FOTO_PADRAO = "/img/professores/placeholder.svg";
 export const LIMITES = LIMITES_PROFESSOR;
-/** Em base64 precisa caber no limite de 1 MB do corpo das server actions. */
+/** Em base64 precisa caber no limite do corpo das server actions (bodySizeLimit em next.config.ts). */
 const MAX_BYTES_FOTO = 600 * 1024;
 const DATA_URL_FOTO = /^data:image\/webp;base64,/;
 

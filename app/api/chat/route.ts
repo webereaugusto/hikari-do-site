@@ -1,7 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
+import { after } from "next/server";
 import { lerConfig } from "@/lib/chatConfig";
 import { aceitaRaciocinio, montarInstrucoes } from "@/lib/chatPrompt";
+import { descarregarUso, reservarMensagem } from "@/lib/usoChat";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -49,7 +51,8 @@ export async function POST(req: Request) {
     return Response.json({ erro: "Chat não configurado." }, { status: 503 });
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
+  const ip =
+    req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
   if (passouDoLimite(ip)) {
     return Response.json({ erro: "Muitas mensagens em pouco tempo." }, { status: 429 });
   }
@@ -64,6 +67,14 @@ export async function POST(req: Request) {
   const mensagens = limparMensagens((corpo as { messages?: unknown } | null)?.messages);
   if (!mensagens) {
     return Response.json({ erro: "Requisição inválida." }, { status: 400 });
+  }
+
+  // Só conta no teto diário depois de validar o pedido.
+  const recusa = await reservarMensagem(ip, config.limiteDiario);
+  after(() => descarregarUso({ limiteDiario: config.limiteDiario }));
+  if (recusa) {
+    if (recusa === "dia") console.warn("[chat] teto diário atingido:", config.limiteDiario);
+    return Response.json({ erro: "Limite de mensagens atingido por hoje." }, { status: 429 });
   }
 
   const openai = createOpenAI({ apiKey: config.openaiApiKey });

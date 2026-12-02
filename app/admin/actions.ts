@@ -4,7 +4,14 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { revalidatePath } from "next/cache";
 import { criarSessao, encerrarSessao, estaLogado, senhaCorreta } from "@/lib/adminAuth";
-import { chaveValida, configPadrao, lerConfig, mascararChave, salvarConfig } from "@/lib/chatConfig";
+import {
+  chaveValida,
+  configPadrao,
+  lerConfig,
+  mascararChave,
+  normalizarLimiteDiario,
+  salvarConfig,
+} from "@/lib/chatConfig";
 import { aceitaRaciocinio, montarInstrucoes } from "@/lib/chatPrompt";
 import {
   aplicarPropostas,
@@ -19,6 +26,7 @@ import {
 } from "@/content/site";
 import { desfazerUltimo, githubConfigurado, PREFIXO_COMMIT, ultimoCommit } from "@/lib/github";
 import { gravarLinkMenu, lerLinkMenu } from "@/lib/linkMenu";
+import { registrarFalha, registrarSucesso, verificarBloqueio } from "@/lib/tentativasLogin";
 import { validarLinkMenu, type LinkMenu } from "@/lib/linkMenuDados";
 import {
   FOTO_PADRAO,
@@ -44,10 +52,14 @@ function falha(e: unknown): { ok: false; erro: string } {
 
 export async function entrar(_: unknown, form: FormData): Promise<{ erro?: string }> {
   const senha = String(form.get("senha") ?? "");
+  const { ip, bloqueio } = await verificarBloqueio();
+  if (bloqueio) return { erro: bloqueio };
   if (!senhaCorreta(senha)) {
+    await registrarFalha(ip).catch((e) => console.error("[login]", e));
     await new Promise((r) => setTimeout(r, 800));
     return { erro: "Senha incorreta." };
   }
+  await registrarSucesso(ip).catch((e) => console.error("[login]", e));
   await criarSessao();
   revalidatePath("/admin");
   return {};
@@ -63,6 +75,7 @@ export async function salvarChatbot(dados: {
   modelo: string;
   baseConhecimento: string;
   instrucoesExtras: string;
+  limiteDiario: number;
 }): Promise<Resultado<string>> {
   try {
     await exigirLogin();
@@ -77,6 +90,7 @@ export async function salvarChatbot(dados: {
       modelo: dados.modelo.trim() || atual.modelo,
       baseConhecimento: dados.baseConhecimento.slice(0, 60_000),
       instrucoesExtras: dados.instrucoesExtras.slice(0, 4_000),
+      limiteDiario: normalizarLimiteDiario(dados.limiteDiario),
       atualizadoEm: new Date().toISOString(),
     });
     return {

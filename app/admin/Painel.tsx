@@ -24,6 +24,8 @@ type Props = {
   modelo: string;
   baseConhecimento: string;
   instrucoesExtras: string;
+  limiteDiario: number;
+  usoHoje: number;
   atualizadoEm: string;
   github: { repo: string; branch: string } | null;
 };
@@ -90,6 +92,7 @@ function AbaChatbot(props: Props) {
   );
   const [base, setBase] = useState(props.baseConhecimento);
   const [extras, setExtras] = useState(props.instrucoesExtras);
+  const [limite, setLimite] = useState(String(props.limiteDiario));
   const [aviso, setAviso] = useState<Aviso>(null);
   const [pergunta, setPergunta] = useState("");
   const [resposta, setResposta] = useState("");
@@ -115,7 +118,13 @@ function AbaChatbot(props: Props) {
 
   function salvar() {
     iniciarSalvar(async () => {
-      const r = await salvarChatbot({ chave, modelo, baseConhecimento: base, instrucoesExtras: extras });
+      const r = await salvarChatbot({
+        chave,
+        modelo,
+        baseConhecimento: base,
+        instrucoesExtras: extras,
+        limiteDiario: Number(limite),
+      });
       setAviso(r.ok ? { tipo: "ok", texto: r.msg ?? "Salvo." } : { tipo: "erro", texto: r.erro });
       if (r.ok) {
         setChave("");
@@ -185,6 +194,25 @@ function AbaChatbot(props: Props) {
               </button>
             </div>
           </div>
+          <label className="block text-sm font-semibold text-stone-700">
+            Limite de mensagens por dia
+            <input
+              type="number"
+              min={1}
+              max={5000}
+              value={limite}
+              onChange={(e) => setLimite(e.target.value)}
+              className={campo}
+            />
+            <span className="mt-1 block text-xs font-normal text-stone-500">
+              Hoje: cerca de {props.usoHoje} de {props.limiteDiario}. Ao atingir, o chat manda as pessoas para o
+              WhatsApp até a meia-noite. Cada visitante tem no máximo 60 por dia.
+            </span>
+          </label>
+          <p className="text-xs leading-relaxed text-stone-500 md:self-center">
+            Como segurança extra, defina também um limite de gasto mensal na sua conta da OpenAI
+            (platform.openai.com → Settings → Limits).
+          </p>
         </div>
       </section>
 

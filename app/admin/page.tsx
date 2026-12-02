@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { adminConfigurado, estaLogado } from "@/lib/adminAuth";
 import { lerConfig, mascararChave } from "@/lib/chatConfig";
 import { githubConfigurado } from "@/lib/github";
+import { lerUsoHoje } from "@/lib/usoChat";
 import Login from "./Login";
 import Painel from "./Painel";
 
@@ -30,13 +31,15 @@ export default async function AdminPage() {
 
   if (!(await estaLogado())) return <Login />;
 
-  const config = await lerConfig({ semCache: true });
+  const [config, usoHoje] = await Promise.all([lerConfig({ semCache: true }), lerUsoHoje()]);
   return (
     <Painel
       chaveMascarada={mascararChave(config.openaiApiKey)}
       modelo={config.modelo}
       baseConhecimento={config.baseConhecimento}
       instrucoesExtras={config.instrucoesExtras}
+      limiteDiario={config.limiteDiario}
+      usoHoje={usoHoje}
       atualizadoEm={config.atualizadoEm}
       github={githubConfigurado() ? { repo: process.env.GITHUB_REPO!, branch: process.env.GITHUB_BRANCH || "main" } : null}
     />

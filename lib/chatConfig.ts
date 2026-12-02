@@ -1,7 +1,5 @@
 import "server-only";
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { get, put } from "@vercel/blob";
+import { gravarJson, lerJson } from "./armazenamento";
 import { resumoEmTexto } from "@/content/site";
 
 export type ChatConfig = {
@@ -9,20 +7,26 @@ export type ChatConfig = {
   modelo: string;
   baseConhecimento: string;
   instrucoesExtras: string;
+  /** Máximo de mensagens respondidas por dia no chat do site (todas as pessoas somadas). */
+  limiteDiario: number;
   atualizadoEm: string;
 };
 
 export const MODELO_PADRAO = "gpt-5-mini";
+export const LIMITE_DIARIO_PADRAO = 300;
+export const LIMITE_DIARIO_MAXIMO = 5000;
+
+export function normalizarLimiteDiario(valor: unknown) {
+  const n = Math.round(Number(valor));
+  if (!Number.isFinite(n) || n < 1) return LIMITE_DIARIO_PADRAO;
+  return Math.min(n, LIMITE_DIARIO_MAXIMO);
+}
 
 const CAMINHO_BLOB = "config/chat.json";
-const CAMINHO_LOCAL = path.join(process.cwd(), "data", "chat-config.json");
+const NOME_LOCAL = "chat-config.json";
 const CACHE_MS = 60_000;
 
 let cache: { config: ChatConfig; expira: number } | null = null;
-
-function usaBlob() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
-}
 
 export function configPadrao(): ChatConfig {
   return {
@@ -30,21 +34,13 @@ export function configPadrao(): ChatConfig {
     modelo: process.env.OPENAI_MODEL || MODELO_PADRAO,
     baseConhecimento: resumoEmTexto(),
     instrucoesExtras: "",
+    limiteDiario: LIMITE_DIARIO_PADRAO,
     atualizadoEm: "",
   };
 }
 
-async function lerSalvo(): Promise<Partial<ChatConfig> | null> {
-  try {
-    if (usaBlob()) {
-      const resultado = await get(CAMINHO_BLOB, { access: "private", useCache: false });
-      if (!resultado || resultado.statusCode !== 200) return null;
-      return JSON.parse(await new Response(resultado.stream).text());
-    }
-    return JSON.parse(await fs.readFile(CAMINHO_LOCAL, "utf8"));
-  } catch {
-    return null;
-  }
+function lerSalvo() {
+  return lerJson<Partial<ChatConfig>>(CAMINHO_BLOB, NOME_LOCAL);
 }
 
 /** Config salva no painel, completada com o padrão do site e do env. */
@@ -59,6 +55,7 @@ export async function lerConfig({ semCache = false } = {}): Promise<ChatConfig> 
     modelo: salvo?.modelo || padrao.modelo,
     baseConhecimento: salvo?.baseConhecimento?.trim() ? salvo.baseConhecimento : padrao.baseConhecimento,
     instrucoesExtras: salvo?.instrucoesExtras ?? "",
+    limiteDiario: normalizarLimiteDiario(salvo?.limiteDiario ?? padrao.limiteDiario),
     atualizadoEm: salvo?.atualizadoEm ?? "",
   };
 
@@ -67,18 +64,7 @@ export async function lerConfig({ semCache = false } = {}): Promise<ChatConfig> 
 }
 
 export async function salvarConfig(config: ChatConfig) {
-  const json = JSON.stringify(config, null, 2);
-  if (usaBlob()) {
-    await put(CAMINHO_BLOB, json, {
-      access: "private",
-      allowOverwrite: true,
-      addRandomSuffix: false,
-      contentType: "application/json",
-    });
-  } else {
-    await fs.mkdir(path.dirname(CAMINHO_LOCAL), { recursive: true });
-    await fs.writeFile(CAMINHO_LOCAL, json, "utf8");
-  }
+  await gravarJson(CAMINHO_BLOB, NOME_LOCAL, config);
   cache = null;
 }
 
