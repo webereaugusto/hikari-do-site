@@ -598,11 +598,12 @@ export function Regiao() {
         width={1400}
         height={552}
         loading="lazy"
-        className="block aspect-[5/2] h-auto w-full object-cover object-[center_28%]"
+        className="block aspect-[4/3] h-auto w-full object-cover object-[68%_30%] md:aspect-[16/9] md:object-[60%_30%] lg:aspect-[5/2] lg:object-[center_28%]"
       />
-      <div className="foto-faixa-shade foto-faixa-shade-meio" aria-hidden />
-      <div className={`${container} pointer-events-none absolute inset-0 z-10 flex items-center`}>
-        <Reveal className="pointer-events-auto max-w-3xl py-10">
+      <div className="foto-faixa-shade foto-faixa-shade-base hidden lg:block" aria-hidden />
+      {/* Celular e tablet: texto abaixo da foto. No computador: no rodapé da foto, abaixo dos rostos dos professores. */}
+      <div className={`${container} relative z-10 lg:pointer-events-none lg:absolute lg:inset-0 lg:flex lg:items-end`}>
+        <Reveal className="max-w-3xl py-8 md:py-10 lg:pointer-events-auto lg:pt-0 lg:pb-14">
           <p className="font-display text-sm font-extrabold tracking-[0.14em] text-poster-orange uppercase italic md:text-base">
             {r.eyebrow}
           </p>

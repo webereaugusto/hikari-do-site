@@ -1514,11 +1514,11 @@ section[id] {
     linear-gradient(to right, rgba(10, 9, 8, 0.45) 0%, transparent 45%);
 }
 
-/* Texto no meio da altura: sombreamento mais à esquerda do que embaixo. */
-.foto-faixa-shade-meio {
+/* Texto no rodapé da foto: escurece de baixo para cima, para ler sobre os kimonos brancos. */
+.foto-faixa-shade-base {
   background:
-    linear-gradient(to right, rgba(10, 9, 8, 0.78) 0%, rgba(10, 9, 8, 0.35) 36%, transparent 58%),
-    linear-gradient(to top, rgba(10, 9, 8, 0.35) 0%, transparent 45%);
+    linear-gradient(to top, rgba(10, 9, 8, 0.92) 0%, rgba(10, 9, 8, 0.7) 22%, rgba(10, 9, 8, 0.25) 45%, transparent 62%),
+    linear-gradient(to right, rgba(10, 9, 8, 0.55) 0%, transparent 50%);
 }
 
 /* Foto com espaço escuro à esquerda: texto cabe sem cobrir os atletas. */
