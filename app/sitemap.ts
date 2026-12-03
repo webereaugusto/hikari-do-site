@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     `${base}/img/turma.webp`,
     `${base}/img/professores.webp`,
     `${base}/img/atletas-sol.webp`,
-    `${base}/img/clube.webp`,
     ...site.modalidades.map((m) => (m.imagem ? `${base}${m.imagem}` : null)).filter((u): u is string => Boolean(u)),
   ];
 

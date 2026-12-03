@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${site.nome} — Artes marciais em Sousas, Campinas`,
+    name: `${site.nome} — Artes marciais e dança no Jardim Garcia, Campinas`,
     short_name: site.nome,
     description: site.descricao,
     start_url: "/",

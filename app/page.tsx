@@ -3,8 +3,8 @@ import Chat from "@/components/Chat";
 import ModalidadesInterativas from "@/components/ModalidadesInterativas";
 import QuizModalidade from "@/components/QuizModalidade";
 import {
+  AtividadesColetivas,
   Chamada,
-  Clube,
   Depoimentos,
   Experimental,
   Faixa,
@@ -32,10 +32,10 @@ export default function Page() {
         <Faixa />
         {s.sobre && <Sobre />}
         {s.modalidades && <ModalidadesInterativas />}
+        {s.atividades && <AtividadesColetivas />}
         {s.semana && <Semana />}
         {s.professores && <Professores />}
         {s.beneficios && <BeneficiosTabs />}
-        {s.clube && <Clube />}
         {s.depoimentos && <Depoimentos />}
         {s.galeria && <Galeria />}
         {s.experimental && <Experimental />}

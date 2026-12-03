@@ -64,9 +64,9 @@ const whatsappNumero = "5519994858647";
 
 export const site = {
   nome: "Hikari Do",
-  atividade: "Escola de artes marciais",
+  atividade: "Escola de artes marciais e atividades coletivas",
   descricao:
-    "Jiu-Jitsu, Judô, Kung Fu e Muay Thai em Campinas/SP — Sousas e Joaquim Egídio. Treinos no Clube Cultura, de segunda a sábado, com aula experimental.",
+    "Jiu-Jitsu, Judô, Kung Fu e Muay Thai, e também Ballet, Jazz, Fit Dance e Zumba, no Jardim Garcia, em Campinas/SP. Aulas na Associação de Moradores do Jardim Garcia, de segunda a sábado, com aula experimental.",
 
   whatsapp: {
     numero: whatsappNumero,
@@ -84,10 +84,10 @@ export const site = {
   secoes: {
     sobre: true,
     modalidades: true,
+    atividades: true,
     semana: true,
     professores: true,
     beneficios: true,
-    clube: true,
     depoimentos: true,
     galeria: true,
     turma: true,
@@ -103,16 +103,17 @@ export const site = {
   regiao: {
     cidade: "Campinas",
     estado: "SP",
-    distritos: ["Sousas", "Joaquim Egídio"],
-    proximos: ["Valinhos", "Vinhedo", "Paulínia", "Jaguariúna"],
+    distritos: ["Jardim Garcia"],
+    // Cidades vizinhas que a escola também quer atender (SEO). Deixe vazio se não fizer sentido.
+    proximos: [] as string[],
     eyebrow: "Obrigado pela visita",
     titulo: "Agora que você já nos conhece, vem treinar com a gente.",
     subtitulo: "A aula experimental é o próximo passo! Venha nos conhecer!",
     texto:
-      "A Hikari Do fica em Sousas, dentro do Clube Cultura, com fácil acesso para quem mora em Campinas, Joaquim Egídio, Valinhos, Vinhedo, Paulínia e cidades vizinhas. Professores e alunos no tatame, de verdade.",
+      "A Hikari Do fica no Jardim Garcia, em Campinas, na Associação de Moradores do bairro, perto de quem mora no Jardim Garcia e nos bairros vizinhos. Professores e alunos no tatame, de verdade.",
     imagem: "/img/professores.webp",
     imagemAlt:
-      "Professores de faixa preta e aluno do Hikari Do com certificado, após graduação de Jiu-Jitsu em Sousas, Campinas",
+      "Professores de faixa preta e aluno do Hikari Do com certificado, após graduação de Jiu-Jitsu em Campinas",
   },
 
   // Faixa fotográfica da turma (todas as idades e faixas).
@@ -121,24 +122,27 @@ export const site = {
     titulo: "Várias faixas. Um só tatame.",
     subtitulo: "Crianças, jovens e adultos · do iniciante ao avançado",
     texto:
-      "No Hikari Do treinam juntos crianças, jovens e adultos, com faixas de várias cores e evolução de verdade no tatame, em Sousas, Campinas.",
+      "No Hikari Do treinam juntos crianças, jovens e adultos, com faixas de várias cores e evolução de verdade no tatame, no Jardim Garcia, em Campinas.",
     imagem: "/img/atletas-sol.webp",
     imagemAlt:
       "Turma do Hikari Do com quimonos brancos e azuis e faixas de várias cores, reunida sob o sol do logo da escola",
   },
 
   local: {
-    clube: "Clube Cultura",
-    rua: "Rod. Heitor Penteado, Km 6",
-    bairro: "Sousas",
+    /** Onde as aulas acontecem; o site completa com "do <bairro>". */
+    espaco: "Associação de Moradores",
+    rua: "R. Jorge Whiteman, 283",
+    bairro: "Jardim Garcia",
     cidade: "Campinas",
     estado: "SP",
-    cep: "13092-543",
-    latitude: -22.892078,
-    longitude: -46.994507,
-    observacao: "Estacionamento no local.",
-    mapaLink: "https://www.google.com/maps/search/?api=1&query=Clube+Cultura+Sousas+Campinas",
-    mapaEmbed: "https://www.google.com/maps?q=Clube+Cultura,+Sousas,+Campinas&hl=pt-BR&output=embed",
+    cep: "13061-085",
+    latitude: -22.912563,
+    longitude: -47.109444,
+    observacao: "",
+    mapaLink:
+      "https://www.google.com/maps/search/?api=1&query=R.+Jorge+Whiteman,+283+-+Jardim+Garcia,+Campinas+-+SP,+13061-085",
+    mapaEmbed:
+      "https://www.google.com/maps?q=R.+Jorge+Whiteman,+283+-+Jardim+Garcia,+Campinas+-+SP,+13061-085&hl=pt-BR&output=embed",
   },
 
   dias: "Segunda a sábado",
@@ -153,6 +157,9 @@ export const site = {
     "treino infantil",
     "aula experimental",
     "tatame",
+    "dança",
+    "ballet infantil",
+    "atividades coletivas",
   ],
 
   // Modalidades da escola. Adicione "publico" e "horarios" quando a grade fechar.
@@ -192,6 +199,38 @@ export const site = {
     },
   ] as Modalidade[],
 
+  // Atividades coletivas (dança e fitness), mostradas em um bloco próprio após as artes marciais.
+  atividadesColetivas: [
+    {
+      nome: "Ballet",
+      descricao:
+        "Postura, alongamento e técnica clássica, com a delicadeza e a disciplina que são a base de toda dança.",
+      tags: ["Postura", "Flexibilidade", "Técnica"],
+      foco: "Base clássica, graça e disciplina.",
+    },
+    {
+      nome: "Jazz",
+      descricao:
+        "Coreografias cheias de energia, giros e saltos, com muita expressão e musicalidade.",
+      tags: ["Coreografia", "Expressão", "Ritmo"],
+      foco: "Energia, estilo e presença.",
+    },
+    {
+      nome: "Fit Dance",
+      descricao:
+        "Coreografias de músicas que estão em alta, num treino divertido que trabalha o corpo todo.",
+      tags: ["Diversão", "Condicionamento", "Música"],
+      foco: "Dançar e suar sem perceber.",
+    },
+    {
+      nome: "Zumba",
+      descricao:
+        "Ritmos latinos e passos fáceis de acompanhar, em uma aula animada que queima calorias.",
+      tags: ["Ritmos latinos", "Queima calórica", "Animação"],
+      foco: "Alegria, fôlego e muito ritmo.",
+    },
+  ] as Modalidade[],
+
   // Cabeçalho da seção. A lista e as colunas são gerenciadas no painel (/admin).
   professoresTexto: {
     eyebrow: "Quem te ensina",
@@ -225,7 +264,7 @@ export const site = {
   ],
 
   sobre:
-    "No Hikari Do você aprende artes marciais com professores que acompanham cada aluno de perto. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança e defesa pessoal, e as crianças ganham disciplina e foco.",
+    "No Hikari Do você aprende artes marciais com professores que acompanham cada aluno de perto, e ainda conta com atividades coletivas de dança e fitness: Ballet, Jazz, Fit Dance e Zumba. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança e defesa pessoal, e as crianças ganham disciplina e foco.",
 
   beneficios: [
     {
@@ -269,26 +308,17 @@ export const site = {
     },
   ],
 
-  clube: {
-    titulo: "Treine no clube mais antigo do Brasil.",
-    texto:
-      "O Clube Cultura está em atividade desde 1857 e ocupa 138 mil m² de área verde em Sousas. Em vez de uma sala apertada em um prédio, você treina cercado de natureza, num ambiente seguro e familiar.",
-    destaques: [
-      { valor: "1857", texto: "clube em atividade desde a fundação" },
-      { valor: "138 mil m²", texto: "de área verde em Sousas" },
-      { valor: "+30", texto: "modalidades esportivas no clube" },
-      { valor: "Estacionamento", texto: "no local, sem procurar vaga" },
-    ],
-  },
-
   acesso: [
-    { titulo: "Pela Rod. Heitor Penteado", texto: "Fica no Km 6, com acesso direto pela rodovia." },
     {
-      titulo: "Perto de quem mora na região",
-      texto: "Fácil de chegar a partir de Campinas, Sousas, Joaquim Egídio, Valinhos, Vinhedo, Paulínia e Jaguariúna.",
+      titulo: "Na Associação de Moradores",
+      texto: "As aulas acontecem na Associação de Moradores do Jardim Garcia, na R. Jorge Whiteman, 283.",
     },
-    { titulo: "Estacionamento no local", texto: "Chegue, estacione e vá direto para o tatame." },
-    { titulo: "Ambiente seguro", texto: "Estrutura de clube, longe do movimento da rua: tranquilidade para as crianças." },
+    {
+      titulo: "Perto de casa",
+      texto: "Fácil de chegar para quem mora no Jardim Garcia e nos bairros vizinhos de Campinas.",
+    },
+    { titulo: "Ambiente de bairro", texto: "Um espaço da comunidade, familiar e acolhedor para crianças e adultos." },
+    { titulo: "Aula experimental", texto: "Venha conhecer o espaço e a turma antes de começar." },
   ],
 
   // EXEMPLOS PROVISÓRIOS: trocar por depoimentos reais de alunos antes de divulgar o site.
@@ -319,7 +349,7 @@ export const site = {
         nome: "Paulo e Lucas",
         detalhe: "pai e filho · Jiu-Jitsu",
         texto:
-          "Treinamos juntos no sábado. É o nosso programa de pai e filho, e ainda dá para curtir o clube depois.",
+          "Treinamos juntos no sábado. É o nosso programa de pai e filho.",
       },
       {
         nome: "Juliana T.",
@@ -385,12 +415,12 @@ export const site = {
     {
       pergunta: "Onde fica o Hikari Do?",
       resposta:
-        "Dentro do Clube Cultura, na Rod. Heitor Penteado, Km 6, em Sousas, Campinas/SP. Há estacionamento no local.",
+        "Na Associação de Moradores do Jardim Garcia: R. Jorge Whiteman, 283, Jardim Garcia, Campinas/SP, CEP 13061-085.",
     },
     {
-      pergunta: "Preciso ser sócio do Clube Cultura para treinar?",
+      pergunta: "Vocês têm aulas de dança?",
       resposta:
-        "Fale com a gente pelo WhatsApp e explicamos como funciona o acesso para sócios e não sócios.",
+        "Sim. Além das artes marciais, temos atividades coletivas de Ballet, Jazz, Fit Dance e Zumba. Peça os horários pelo WhatsApp.",
     },
     {
       pergunta: "Posso conhecer o espaço antes?",
@@ -447,9 +477,14 @@ export function recomendarModalidade(perfil: string, objetivo: string) {
   return "Jiu-Jitsu";
 }
 
+/** Ex.: "Associação de Moradores do Jardim Garcia". */
+export function nomeDoLocal() {
+  return `${site.local.espaco} do ${site.local.bairro}`;
+}
+
 export function enderecoCompleto() {
   const l = site.local;
-  return `${l.clube}, ${l.rua}, ${l.bairro}, ${l.cidade}/${l.estado}`;
+  return `${nomeDoLocal()}, ${l.rua}, ${l.bairro}, ${l.cidade}/${l.estado}`;
 }
 
 export function urlDoSite() {
@@ -471,11 +506,11 @@ export function resumoEmTexto() {
   linhas.push("");
   linhas.push("## Informações");
   linhas.push(`- Atividade: ${site.atividade}`);
-  linhas.push(`- Endereço: ${enderecoCompleto()}, CEP ${site.local.cep}. ${site.local.observacao}`);
+  linhas.push(`- Endereço: ${enderecoCompleto()}, CEP ${site.local.cep}.${site.local.observacao ? ` ${site.local.observacao}` : ""}`);
   linhas.push(`- Dias de aula: ${site.dias}`);
   linhas.push(`- Público: crianças, adolescentes e adultos; meninas e meninos; iniciantes bem-vindos`);
   linhas.push(
-    `- Região: ${site.regiao.cidade}/${site.regiao.estado}, distritos de ${site.regiao.distritos.join(" e ")}${site.regiao.proximos.length ? `; também atende quem vem de ${site.regiao.proximos.join(" e ")}` : ""}`,
+    `- Região: ${site.regiao.cidade}/${site.regiao.estado}, ${site.regiao.distritos.join(" e ")}${site.regiao.proximos.length ? `; também atende quem vem de ${site.regiao.proximos.join(" e ")}` : ""}`,
   );
   linhas.push(`- WhatsApp: ${site.whatsapp.exibicao} (https://wa.me/${site.whatsapp.numero})`);
   if (site.perfis.instagram) linhas.push(`- Instagram: ${site.perfis.instagram}`);
@@ -490,7 +525,7 @@ export function resumoEmTexto() {
   linhas.push(`- Visita ao espaço: ${linkWhatsApp("visita")}`);
   linhas.push(`- Informações gerais: ${linkWhatsApp("geral")}`);
   linhas.push("");
-  linhas.push("## Modalidades");
+  linhas.push("## Modalidades (artes marciais)");
   if (site.modalidades.length === 0) {
     linhas.push("A lista de modalidades e a grade de horários são informadas pelo WhatsApp.");
   } else {
@@ -498,6 +533,12 @@ export function resumoEmTexto() {
       const extras = [m.publico, m.horarios, m.foco].filter(Boolean).join(" | ");
       linhas.push(`- ${m.nome}: ${m.descricao}${extras ? ` (${extras})` : ""}`);
     }
+  }
+  linhas.push("");
+  linhas.push("## Atividades coletivas (dança e fitness)");
+  for (const m of site.atividadesColetivas) {
+    const extras = [m.publico, m.horarios, m.foco].filter(Boolean).join(" | ");
+    linhas.push(`- ${m.nome}: ${m.descricao}${extras ? ` (${extras})` : ""}`);
   }
   if (site.professores.length > 0) {
     linhas.push("");
@@ -512,8 +553,7 @@ export function resumoEmTexto() {
     linhas.push(`- ${b.publico}: ${b.itens.join("; ")}.`);
   }
   linhas.push("");
-  linhas.push("## O clube e o acesso");
-  linhas.push(site.clube.texto);
+  linhas.push("## Local e acesso");
   for (const a of site.acesso) {
     linhas.push(`- ${a.titulo}: ${a.texto}`);
   }
@@ -534,9 +574,9 @@ export function resumoEmTexto() {
   linhas.push("");
   linhas.push("## Seções do site");
   linhas.push(`- [Modalidades](${base}/#modalidades)`);
+  linhas.push(`- [Atividades coletivas](${base}/#atividades)`);
   linhas.push(`- [Professores](${base}/#professores)`);
   linhas.push(`- [Benefícios](${base}/#beneficios)`);
-  linhas.push(`- [O clube](${base}/#clube)`);
   linhas.push(`- [Aula experimental](${base}/#experimental)`);
   linhas.push(`- [Nossa turma](${base}/#turma)`);
   linhas.push(`- [Região](${base}/#regiao)`);
@@ -553,7 +593,6 @@ export function dadosEstruturados() {
   const escolaId = `${base}/#escola`;
   const siteId = `${base}/#website`;
   const paginaId = `${base}/#webpage`;
-  const clubeId = `${base}/#clube-cultura`;
   const catalogoId = `${base}/#catalogo`;
   const faqId = `${base}/#faq`;
   const sameAs = perfisOficiais();
@@ -562,7 +601,6 @@ export function dadosEstruturados() {
     `${base}/og.jpg`,
     `${base}/img/hero-arte.webp`,
     `${base}/img/turma.webp`,
-    `${base}/img/clube.webp`,
     ...site.modalidades.map((m) => (m.imagem ? `${base}${m.imagem}` : null)).filter(Boolean),
   ];
 
@@ -581,7 +619,7 @@ export function dadosEstruturados() {
         "@type": "WebPage",
         "@id": paginaId,
         url: `${base}/`,
-        name: `Aulas de Jiu-Jitsu, Judô, Kung Fu e Muay Thai em Campinas/SP | ${site.nome}`,
+        name: `Artes marciais, Ballet, Jazz, Fit Dance e Zumba no Jardim Garcia, Campinas/SP | ${site.nome}`,
         description: site.descricao,
         isPartOf: { "@id": siteId },
         about: { "@id": escolaId },
@@ -600,7 +638,7 @@ export function dadosEstruturados() {
         ...(sameAs.length ? { sameAs } : {}),
         address: {
           "@type": "PostalAddress",
-          streetAddress: `${site.local.rua} (${site.local.clube})`,
+          streetAddress: `${site.local.rua} (${nomeDoLocal()})`,
           addressLocality: site.local.cidade,
           addressRegion: site.local.estado,
           postalCode: site.local.cep,
@@ -632,7 +670,6 @@ export function dadosEstruturados() {
             containedInPlace: { "@type": "State", name: site.regiao.estado, addressCountry: "BR" },
           })),
         ],
-        containedInPlace: { "@id": clubeId },
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -644,27 +681,18 @@ export function dadosEstruturados() {
           url: `https://wa.me/${site.whatsapp.numero}`,
           availableLanguage: "Portuguese",
         },
-        knowsAbout: [...site.modalidades.map((m) => m.nome), ...site.temasPratica],
+        knowsAbout: [
+          ...site.modalidades.map((m) => m.nome),
+          ...site.atividadesColetivas.map((m) => m.nome),
+          ...site.temasPratica,
+        ],
         hasOfferCatalog: { "@id": catalogoId },
-      },
-      {
-        "@type": "SportsClub",
-        "@id": clubeId,
-        name: site.local.clube,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: site.local.rua,
-          addressLocality: site.local.cidade,
-          addressRegion: site.local.estado,
-          postalCode: site.local.cep,
-          addressCountry: "BR",
-        },
       },
       {
         "@type": "OfferCatalog",
         "@id": catalogoId,
         name: "Modalidades",
-        itemListElement: site.modalidades.map((m, i) => ({
+        itemListElement: [...site.modalidades, ...site.atividadesColetivas].map((m, i) => ({
           "@type": "Offer",
           position: i + 1,
           itemOffered: {

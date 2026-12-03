@@ -24,7 +24,7 @@ const brush = Knewave({
   display: "swap",
 });
 
-const titulo = `Aulas de Jiu-Jitsu, Judô, Kung Fu e Muay Thai em Campinas/SP | ${site.nome}`;
+const titulo = `Jiu-Jitsu, Judô, Kung Fu, Muay Thai e Dança no Jardim Garcia, Campinas/SP | ${site.nome}`;
 const base = urlDoSite();
 
 export const metadata: Metadata = {
@@ -46,21 +46,20 @@ export const metadata: Metadata = {
     "Judô Campinas",
     "Kung Fu Campinas",
     "Muay Thai Campinas",
-    "Jiu-Jitsu Sousas",
-    "artes marciais Sousas",
-    "artes marciais Joaquim Egídio",
-    "Jiu-Jitsu Valinhos",
-    "artes marciais Vinhedo",
-    "artes marciais Paulínia",
+    "artes marciais Jardim Garcia",
+    "Jiu-Jitsu Jardim Garcia",
     "defesa pessoal Campinas",
     "aula experimental artes marciais",
-    "Clube Cultura",
+    "ballet Campinas",
+    "ballet Jardim Garcia",
+    "jazz Campinas",
+    "fit dance Campinas",
+    "zumba Campinas",
+    "zumba Jardim Garcia",
+    "aula de dança Campinas",
+    "Associação de Moradores do Jardim Garcia",
+    "Jardim Garcia",
     "Campinas SP",
-    "Sousas",
-    "Joaquim Egídio",
-    "Valinhos",
-    "Vinhedo",
-    "Paulínia",
     ...site.temasPratica,
   ],
   alternates: {
@@ -95,7 +94,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: `${site.nome}: aulas de artes marciais em ${site.local.bairro}, ${site.local.cidade}`,
+        alt: `${site.nome}: aulas de artes marciais e dança no ${site.local.bairro}, ${site.local.cidade}`,
       },
     ],
   },
@@ -107,7 +106,7 @@ export const metadata: Metadata = {
   },
   other: {
     "geo.region": "BR-SP",
-    "geo.placename": `Sousas e Joaquim Egídio, Campinas, SP`,
+    "geo.placename": `${site.local.bairro}, ${site.local.cidade}, ${site.local.estado}`,
     "geo.position": `${site.local.latitude};${site.local.longitude}`,
     ICBM: `${site.local.latitude}, ${site.local.longitude}`,
   },

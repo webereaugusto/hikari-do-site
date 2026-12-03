@@ -1,4 +1,4 @@
-import { linkWhatsApp, site } from "@/content/site";
+import { linkWhatsApp, linkWhatsAppModalidade, nomeDoLocal, site } from "@/content/site";
 import { lerLinksMenu } from "@/lib/linkMenu";
 import { TITULO_LINKS_MENU } from "@/lib/linkMenuDados";
 import { lerCadastro } from "@/lib/professores";
@@ -49,9 +49,9 @@ export async function Header() {
   const externos = (await lerLinksMenu()).map((l) => ({ href: l.url, texto: l.texto }));
   const itens: (ItemMenu & { visivel: boolean })[] = [
     { href: "#modalidades", texto: "Modalidades", visivel: site.secoes.modalidades },
+    { href: "#atividades", texto: "Dança", visivel: site.secoes.atividades },
     { href: "#professores", texto: "Professores", visivel: site.secoes.professores && site.professores.length > 0 },
     { href: "#beneficios", texto: "Benefícios", visivel: site.secoes.beneficios },
-    { href: "#clube", texto: "O clube", visivel: site.secoes.clube },
     // Item sem link próprio: os links cadastrados no painel aparecem abaixo dele.
     { texto: TITULO_LINKS_MENU, filhos: externos, visivel: externos.length > 0 },
     { href: "#onde", texto: "Localização", visivel: site.secoes.onde },
@@ -114,7 +114,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">
-            Para crianças, adolescentes e adultos. De {site.dias.toLowerCase()}, no {l.clube}.
+            E também Ballet, Jazz, Fit Dance e Zumba. Para crianças, adolescentes e adultos, de{" "}
+            {site.dias.toLowerCase()}, na {nomeDoLocal()}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:w-max sm:flex-row">
             <WhatsAppButton className="btn btn-primary !rounded-md whitespace-nowrap">Agendar aula experimental</WhatsAppButton>
@@ -364,107 +365,64 @@ export async function Professores() {
   );
 }
 
-export function Clube() {
-  const c = site.clube;
+/** Atividades coletivas de dança e fitness (sem foto: cards tipográficos). */
+export function AtividadesColetivas() {
+  const lista = site.atividadesColetivas;
+  if (lista.length === 0) return null;
   return (
-    <section id="clube" className="section-clube relative overflow-hidden" aria-labelledby="clube-titulo">
-      <div className={`${container} grid pt-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-x-6 lg:pt-0`}>
-        <Reveal className="lg:pt-20">
-          <p className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
-            O {site.local.clube}
-          </p>
-          <h2
-            id="clube-titulo"
-            className="font-display mt-2 text-[clamp(2.8rem,5.6vw,4.9rem)] leading-[0.88] font-black tracking-[-0.01em] text-hero-cream uppercase italic"
-          >
-            <span className="block">Treine no clube</span>{" "}
-            <span className="block text-poster-orange">mais antigo</span> <span className="block">do Brasil.</span>
-          </h2>
-          <p className="mt-6 max-w-[29rem] text-base leading-relaxed text-hero-cream/85 md:text-lg">{c.texto}</p>
-        </Reveal>
-
-        <figure className="clube-foto -mx-5 mt-10 sm:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:ml-0">
-          <div className="clube-foto-recorte">
-            <img
-              src="/img/clube.webp"
-              alt={`Área verde, piscina e ginásio do ${site.local.clube}, em ${site.local.bairro}`}
-              width={1400}
-              height={788}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+    <section id="atividades" className="section-paper relative overflow-hidden py-20 md:py-28" aria-labelledby="atividades-titulo">
+      <MarcaDagua className="-top-10 -right-24 w-[22rem] opacity-10 mix-blend-multiply" />
+      <div className={`${container} relative`}>
+        <Reveal className="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-10">
+          <div>
+            <p className="font-display text-base font-black tracking-[0.08em] text-poster-orange uppercase italic">
+              Atividades coletivas
+            </p>
+            <h2
+              id="atividades-titulo"
+              className="font-display mt-1 text-[clamp(2.6rem,6.5vw,4.75rem)] leading-[0.9] font-black tracking-tight text-charcoal uppercase italic"
+            >
+              Tem dança <span className="block text-poster-orange">também.</span>
+            </h2>
           </div>
-          <figcaption className="absolute inset-x-0 bottom-0 z-10 px-5 pb-7 pl-10 sm:px-8 sm:pl-12 lg:pb-10 lg:pl-14">
-            <span className="font-display block text-[clamp(1.9rem,3.6vw,3.1rem)] leading-none font-black text-hero-cream uppercase italic">
-              138 mil m² de natureza
-            </span>
-            <span className="mt-2 block text-sm font-medium text-hero-cream/85 italic md:text-base">
-              {site.local.bairro} · ambiente familiar e seguro
-            </span>
-          </figcaption>
-        </figure>
-
-        <Reveal delay={80} className="mt-10 pb-4 lg:mt-10 lg:pb-16">
-          <dl className="grid grid-cols-[auto_auto_auto] justify-start">
-            {c.destaques.slice(0, 3).map((d) => (
-              <div
-                key={d.valor}
-                className="flex max-w-[10rem] flex-col-reverse justify-end border-hero-cream/25 pr-3 not-first:border-l not-first:pl-3 sm:pr-6 sm:not-first:pl-6"
-              >
-                <dt className="mt-2 text-xs leading-snug text-hero-cream/75 sm:text-sm">{d.texto}</dt>
-                <dd className="font-display pr-1 text-[clamp(1.55rem,7vw,2.6rem)] leading-none font-black whitespace-nowrap text-poster-orange italic lg:text-[clamp(1.8rem,2.9vw,2.6rem)]">
-                  {d.valor}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <p className="max-w-[26rem] text-base leading-relaxed font-medium text-stone-800 md:justify-self-end md:text-lg">
+            Ballet, Jazz, Fit Dance e Zumba em turma, para quem quer se movimentar com música, ganhar fôlego e se
+            divertir.
+          </p>
         </Reveal>
-      </div>
 
-      <div className={`${container} pb-16 md:pb-20`}>
-        <div className="mt-8 grid border-t border-hero-cream/25 pt-8 md:grid-cols-2 lg:mt-0">
-          <Reveal className="pb-8 md:pr-10 md:pb-0">
-            <h3 className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
-              Localização
-            </h3>
-            <p className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-none font-extrabold text-hero-cream italic">
-              Rod. Heitor Penteado
-            </p>
-            <p className="mt-2 text-lg text-hero-cream/90">
-              Km 6 · {site.local.bairro}, {site.local.cidade}
-            </p>
-            <p className="mt-3 text-sm text-hero-cream/70">Acesso direto pela rodovia · Estacionamento no local</p>
-          </Reveal>
-
-          <Reveal
-            delay={80}
-            className="border-t border-hero-cream/25 pt-8 md:border-t-0 md:border-l md:pt-0 md:pl-10"
-          >
-            <h3 className="font-display text-lg font-extrabold tracking-[0.04em] text-poster-orange uppercase italic">
-              Segurança
-            </h3>
-            <p className="font-display mt-1 text-[clamp(1.8rem,3vw,2.4rem)] leading-none font-extrabold text-hero-cream italic">
-              Estrutura de clube
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-hero-cream/80 md:text-base">
-              Longe do movimento da rua, com ambiente familiar e tranquilidade para as crianças.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <div className="flex flex-1 gap-2" aria-hidden>
-                {["#f3ead8", "#2563eb", "#7c3aed", "#92400e", "#050505"].map((cor) => (
-                  <span
-                    key={cor}
-                    className="h-3 min-w-8 flex-1 -skew-x-12 border border-hero-cream/20"
-                    style={{ background: cor }}
-                  />
-                ))}
-              </div>
-              <p className="font-display text-sm font-bold tracking-[0.06em] text-hero-cream/70 uppercase italic">
-                Evolução faixa a faixa
-              </p>
-            </div>
-          </Reveal>
-        </div>
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-16">
+          {lista.map((m, i) => (
+            <Reveal
+              as="li"
+              key={m.nome}
+              delay={i * 80}
+              className="card-lift flex flex-col border-t-4 border-poster-orange bg-white p-6 shadow-lg shadow-black/5"
+            >
+              <span className="font-display text-sm font-black text-charcoal/40 italic" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-display mt-1 text-[clamp(2rem,3vw,2.6rem)] leading-none font-black tracking-tight text-charcoal uppercase italic">
+                {m.nome}
+              </h3>
+              {m.foco && <p className="mt-3 text-sm font-bold text-poster-orange">{m.foco}</p>}
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-700">{m.descricao}</p>
+              {m.tags && (
+                <p className="mt-4 text-[0.68rem] font-extrabold tracking-[0.12em] text-charcoal/70 uppercase">
+                  {m.tags.join("  /  ")}
+                </p>
+              )}
+              <a
+                href={linkWhatsAppModalidade(m.nome)}
+                target="_blank"
+                rel="noopener"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-charcoal underline decoration-poster-orange decoration-2 underline-offset-4 hover:text-poster-orange"
+              >
+                Quero experimentar →
+              </a>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -631,10 +589,10 @@ export function Onde() {
           <Reveal>
             <p className="eyebrow">Fácil acesso</p>
             <h2 id="onde-titulo" className="title mt-3">
-              Dentro do {l.clube}, em <span className="title-accent">{l.bairro}</span>.
+              Na {l.espaco} do <span className="title-accent">{l.bairro}</span>.
             </h2>
             <address className="mt-5 text-lg leading-relaxed text-stone-600 not-italic">
-              {l.rua}, {l.bairro}, {l.cidade}/{l.estado}
+              {l.rua}, {l.bairro}, {l.cidade}/{l.estado}, CEP {l.cep}
             </address>
           </Reveal>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -656,7 +614,7 @@ export function Onde() {
         </div>
         <Reveal delay={120} className="overflow-hidden rounded-xl border border-stone-200 bg-white">
           <iframe
-            title={`Mapa do ${l.clube}`}
+            title={`Mapa da ${nomeDoLocal()}`}
             src={l.mapaEmbed}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -745,7 +703,7 @@ export function Footer() {
           <p className="leading-relaxed">
             <strong className="text-base text-poster-cream">{site.nome}</strong>
             <br />
-            {l.clube}, {l.rua}, {l.bairro}, {l.cidade}/{l.estado}
+            {nomeDoLocal()} · {l.rua}, {l.bairro}, {l.cidade}/{l.estado}
           </p>
         </div>
         <p className="flex flex-wrap gap-x-8 gap-y-2">
