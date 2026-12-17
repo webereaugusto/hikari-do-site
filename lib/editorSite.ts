@@ -1,14 +1,16 @@
 import "server-only";
-import { createOpenAI } from "@ai-sdk/openai";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { generateText, isStepCount, tool } from "ai";
 import { z } from "zod";
 import { lerConfig } from "./chatConfig";
-import { aceitaRaciocinio } from "./chatPrompt";
+import { modeloIA } from "./provedorIA";
 import {
   ARQUIVOS_EDITAVEIS,
   PREFIXO_COMMIT,
   type ArquivoEditavel,
   ehEditavel,
+  githubConfigurado,
   gravarArquivo,
   lerArquivo,
 } from "./github";
@@ -35,9 +37,10 @@ O que você pode fazer:
 - Trocar o número do WhatsApp. Ele aparece em content/site.ts em dois lugares: a constante whatsappNumero (só dígitos, com 55 e DDD, ex.: "5519999999999") e whatsapp.exibicao (formato "(19) 99999-9999"). Altere os dois.
 - Ocultar ou mostrar seções: em content/site.ts, no bloco "secoes", troque true por false (ocultar) ou false por true (mostrar).
 
-Arquivos permitidos: ${ARQUIVOS_EDITAVEIS.join(", ")}. A maioria dos textos está em content/site.ts; alguns títulos de seção estão escritos direto em components/Sections.tsx.
+Arquivos permitidos: ${ARQUIVOS_EDITAVEIS.join(", ")}. A maioria dos textos está em content/site.ts; títulos e botões de seção ficam nos componentes.
 
 Como trabalhar:
+0. Para achar um texto, use primeiro buscarTexto: ele procura em todos os arquivos de uma vez e diz onde está. Se a mensagem trouxer "[Elemento selecionado no site ...]", é o trecho em que o usuário clicou na prévia: busque esse texto atual com buscarTexto. Se ele aparecer em mais de um lugar, altere só UM: o que tem textoInteiro true e combina com a seção selecionada. Nunca altere um texto que é só parte de uma frase maior (textoInteiro false) sem o usuário pedir. Se continuar em dúvida, pergunte qual.
 1. Se houver print anexado, use-o para identificar a seção e o texto visível na tela. Leia esse texto no print e procure o mesmo texto no arquivo com lerArquivo antes de propor. Se não achar, diga o texto que leu na imagem e pergunte.
 2. Use lerArquivo para ver o conteúdo atual antes de propor qualquer coisa. Nunca adivinhe o texto.
 3. Use proporAlteracao com um trechoAtual copiado exatamente do arquivo (mesmos espaços, aspas e acentos), curto mas único no arquivo, e o trechoNovo correspondente.
@@ -48,6 +51,14 @@ Como trabalhar:
 8. Depois de propor, responda em uma ou duas frases dizendo o que vai mudar e peça para o usuário conferir e clicar em Confirmar. Você não grava nada: só o usuário confirma.
 
 Responda sempre em português do Brasil, curto e sem markdown.`;
+
+/** Sem GitHub (desenvolvimento local), o editor lê e grava direto nos arquivos do projeto. */
+const caminhoLocal = (arquivo: string) => path.join(/* turbopackIgnore: true */ process.cwd(), ...arquivo.split("/"));
+
+async function lerFonte(arquivo: ArquivoEditavel) {
+  if (githubConfigurado()) return lerArquivo(arquivo);
+  return { conteudo: await fs.readFile(caminhoLocal(arquivo), "utf8"), sha: "" };
+}
 
 function contar(texto: string, trecho: string) {
   if (!trecho) return 0;
@@ -62,12 +73,12 @@ export async function conversarEditor(mensagens: MensagemEditor[]) {
   const arquivos = new Map<ArquivoEditavel, string>();
 
   async function conteudo(arquivo: ArquivoEditavel) {
-    if (!arquivos.has(arquivo)) arquivos.set(arquivo, (await lerArquivo(arquivo)).conteudo);
+    if (!arquivos.has(arquivo)) arquivos.set(arquivo, (await lerFonte(arquivo)).conteudo);
     return arquivos.get(arquivo)!;
   }
 
   const caminho = z.enum(ARQUIVOS_EDITAVEIS);
-  const openai = createOpenAI({ apiKey: config.openaiApiKey });
+  const ia = modeloIA(config.openaiApiKey, config.modelo);
   const ultimaUser = [...mensagens].reverse().findIndex((m) => m.role === "user");
   const indiceUltimaUser = ultimaUser === -1 ? -1 : mensagens.length - 1 - ultimaUser;
 
@@ -87,12 +98,37 @@ export async function conversarEditor(mensagens: MensagemEditor[]) {
 
   try {
     const resultado = await generateText({
-      model: openai(config.modelo),
+      model: ia.model,
       instructions: instrucoes,
       messages: mensagensModelo,
-      ...(aceitaRaciocinio(config.modelo) ? { reasoning: "low" as const } : {}),
+      ...ia.extras,
       stopWhen: isStepCount(8),
       tools: {
+        buscarTexto: tool({
+          description:
+            "Procura um texto visível do site em todos os arquivos editáveis e devolve o arquivo e as linhas onde aparece. Use antes de lerArquivo.",
+          inputSchema: z.object({ texto: z.string().min(2) }),
+          execute: async ({ texto }) => {
+            const padrao = padraoFlexivel(texto.replace(/\s+/g, " ").trim());
+            const achados: { arquivo: ArquivoEditavel; linha: number; textoInteiro: boolean; trecho: string }[] = [];
+            for (const arquivo of ARQUIVOS_EDITAVEIS) {
+              const atual = await conteudo(arquivo);
+              for (const m of atual.matchAll(padrao)) {
+                const linha = atual.slice(0, m.index).split("\n").length;
+                const linhas = atual.split("\n");
+                // Texto inteiro: entre aspas ou entre tags, e não um pedaço de uma frase maior.
+                const antes = atual.slice(0, m.index).trimEnd().slice(-1);
+                const depois = atual.slice(m.index + m[0].length).trimStart().charAt(0);
+                const textoInteiro = /["'`>]/.test(antes) && /["'`<{]/.test(depois);
+                achados.push({ arquivo, linha, textoInteiro, trecho: linhas.slice(Math.max(0, linha - 3), linha + 2).join("\n") });
+              }
+            }
+            if (achados.length === 0) {
+              return { achados, dica: "Não achei igual. Tente um pedaço menor do texto, sem pontuação, ou leia content/site.ts." };
+            }
+            return { achados: achados.slice(0, 8) };
+          },
+        }),
         lerArquivo: tool({
           description: "Lê o conteúdo atual de um arquivo do site no GitHub.",
           inputSchema: z.object({ arquivo: caminho }),
@@ -152,7 +188,7 @@ export async function aplicarPropostas(propostas: Proposta[]) {
 
   const novos: { arquivo: ArquivoEditavel; texto: string; sha: string }[] = [];
   for (const [arquivo, lista] of porArquivo) {
-    const atual = await lerArquivo(arquivo);
+    const atual = await lerFonte(arquivo);
     let texto = atual.conteudo;
     for (const p of lista) {
       if (contar(texto, p.trechoAtual) !== 1) {
@@ -168,8 +204,54 @@ export async function aplicarPropostas(propostas: Proposta[]) {
   // Mesma mensagem em todos os commits do lote: o Desfazer reverte o grupo inteiro.
   const resumo = [...new Set(propostas.map((p) => p.resumo))].join("; ").slice(0, 120);
   const commits: { sha: string; html_url: string }[] = [];
+  if (!githubConfigurado()) {
+    for (const n of novos) await fs.writeFile(caminhoLocal(n.arquivo), n.texto, "utf8");
+    return commits;
+  }
   for (const n of novos) {
     commits.push(await gravarArquivo(n.arquivo, n.texto, n.sha, `${PREFIXO_COMMIT} ${resumo}`));
   }
   return commits;
+}
+
+/** Escapa o texto para regex, aceitando qualquer quebra de linha ou espaço entre as palavras (JSX quebra linhas). */
+function padraoFlexivel(texto: string) {
+  const partes = texto.trim().split(/\s+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(partes.join("\\s+"), "g");
+}
+
+/** Aspas retas quebrariam as strings de content/site.ts: vira aspas curvas. */
+function aspasCurvas(texto: string) {
+  return texto.replace(/"([^"]*)"/g, "\u201c$1\u201d").replace(/"/g, "\u201d");
+}
+
+/**
+ * Edição direta feita na prévia: acha o texto antigo nos arquivos editáveis e monta a proposta.
+ * Não grava nada; a publicação passa pelo mesmo Confirmar das propostas do chat.
+ */
+export async function propostaDeTexto(antigo: string, novo: string): Promise<Proposta> {
+  const de = antigo.replace(/\s+/g, " ").trim();
+  const para = aspasCurvas(novo.replace(/\s+/g, " ").trim());
+  if (!de || !para) throw new Error("O texto não pode ficar vazio.");
+  if (de === para) throw new Error("O texto não mudou.");
+
+  const achados: { arquivo: ArquivoEditavel; trecho: string; conteudo: string }[] = [];
+  for (const arquivo of ARQUIVOS_EDITAVEIS) {
+    const conteudo = (await lerFonte(arquivo)).conteudo;
+    for (const m of conteudo.matchAll(padraoFlexivel(de))) achados.push({ arquivo, trecho: m[0], conteudo });
+  }
+  if (achados.length === 0) {
+    throw new Error(
+      "Não achei esse texto pronto no código (ele pode ser montado em partes ou vir do cadastro de professores). Peça a mudança pelo chat.",
+    );
+  }
+  if (achados.length > 1) {
+    throw new Error("Esse texto aparece em mais de um lugar do código. Peça a mudança pelo chat, dizendo qual deles.");
+  }
+  const { arquivo, trecho, conteudo } = achados[0];
+  const depois = conteudo.replace(trecho, () => para);
+  const problema = problemaNoCodigo(arquivo, conteudo, depois);
+  if (problema) throw new Error(`Não dá para gravar assim: ${problema}. Tente sem símbolos como { } < >.`);
+  const curto = (t: string) => (t.length > 50 ? `${t.slice(0, 47)}...` : t);
+  return { arquivo, trechoAtual: trecho, trechoNovo: para, resumo: `Troca "${curto(de)}" por "${curto(para)}"` };
 }

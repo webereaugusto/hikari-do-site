@@ -1,7 +1,13 @@
 import "server-only";
 
 /** Únicos arquivos que o editor por chat pode alterar. */
-export const ARQUIVOS_EDITAVEIS = ["content/site.ts", "components/Sections.tsx"] as const;
+export const ARQUIVOS_EDITAVEIS = [
+  "content/site.ts",
+  "components/Sections.tsx",
+  "components/ModalidadesInterativas.tsx",
+  "components/BeneficiosTabs.tsx",
+  "components/QuizModalidade.tsx",
+] as const;
 export type ArquivoEditavel = (typeof ARQUIVOS_EDITAVEIS)[number];
 
 /** Arquivos gravados pela aba "Professores" do painel. */

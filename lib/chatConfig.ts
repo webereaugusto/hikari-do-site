@@ -68,7 +68,7 @@ export async function salvarConfig(config: ChatConfig) {
   cache = null;
 }
 
-/** Chaves da OpenAI começam com "sk-". Barra, por exemplo, uma senha preenchida pelo navegador. */
+/** Chaves da OpenAI começam com "sk-" e as do OpenRouter com "sk-or-". Barra, por exemplo, uma senha preenchida pelo navegador. */
 export function chaveValida(chave: string) {
   return /^sk-[A-Za-z0-9_-]{20,}$/.test(chave.trim());
 }

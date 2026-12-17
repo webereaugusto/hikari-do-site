@@ -1,6 +1,5 @@
 "use server";
 
-import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { revalidatePath } from "next/cache";
 import { criarSessao, encerrarSessao, estaLogado, senhaCorreta } from "@/lib/adminAuth";
@@ -12,10 +11,12 @@ import {
   normalizarLimiteDiario,
   salvarConfig,
 } from "@/lib/chatConfig";
-import { aceitaRaciocinio, montarInstrucoes } from "@/lib/chatPrompt";
+import { montarInstrucoes } from "@/lib/chatPrompt";
+import { OPENROUTER_URL, ehOpenRouter, modeloIA, modeloSemPrefixo } from "@/lib/provedorIA";
 import {
   aplicarPropostas,
   conversarEditor,
+  propostaDeTexto,
   type MensagemEditor,
   type Proposta,
 } from "@/lib/editorSite";
@@ -83,7 +84,7 @@ export async function salvarChatbot(dados: {
     await exigirLogin();
     const chaveNova = dados.chave.trim();
     if (chaveNova && !chaveValida(chaveNova)) {
-      return { ok: false, erro: 'Essa não parece uma chave da OpenAI (deve começar com "sk-"). Nada foi salvo.' };
+      return { ok: false, erro: 'Essa não parece uma chave da OpenAI ou do OpenRouter (deve começar com "sk-"). Nada foi salvo.' };
     }
     const atual = await lerConfig({ semCache: true });
     const openaiApiKey = chaveNova || atual.openaiApiKey;
@@ -100,7 +101,7 @@ export async function salvarChatbot(dados: {
       dados: mascararChave(openaiApiKey),
       msg: openaiApiKey
         ? "Configuração salva. O chat do site usa a nova versão em até 1 minuto."
-        : "Configuração salva, mas ainda falta informar a chave da OpenAI.",
+        : "Configuração salva, mas ainda falta informar a chave da OpenAI ou do OpenRouter.",
     };
   } catch (e) {
     return falha(e);
@@ -122,16 +123,18 @@ export async function listarModelos(chaveNova: string): Promise<Resultado<string
   try {
     await exigirLogin();
     const chave = chaveNova.trim() || (await lerConfig({ semCache: true })).openaiApiKey;
-    if (!chave) return { ok: false, erro: "Informe a chave da OpenAI para buscar os modelos." };
-    const res = await fetch("https://api.openai.com/v1/models", {
+    if (!chave) return { ok: false, erro: "Informe a chave da OpenAI ou do OpenRouter para buscar os modelos." };
+    const openRouter = ehOpenRouter(chave);
+    const res = await fetch(openRouter ? `${OPENROUTER_URL}/models` : "https://api.openai.com/v1/models", {
       headers: { Authorization: `Bearer ${chave}` },
       cache: "no-store",
     });
-    if (!res.ok) return { ok: false, erro: `A OpenAI recusou a chave (${res.status}).` };
+    if (!res.ok) return { ok: false, erro: `${openRouter ? "O OpenRouter" : "A OpenAI"} recusou a chave (${res.status}).` };
     const { data } = (await res.json()) as { data: { id: string }[] };
+    // No OpenRouter, só os modelos da OpenAI ("openai/gpt-..."), que são os testados com este painel.
     const ids = data
       .map((m) => m.id)
-      .filter((id) => /^(gpt-|o\d)/.test(id) && !FORA_DO_CHAT.test(id))
+      .filter((id) => (!openRouter || id.startsWith("openai/")) && /^(gpt-|o\d)/.test(modeloSemPrefixo(id)) && !FORA_DO_CHAT.test(id))
       .sort();
     return { ok: true, dados: ids };
   } catch (e) {
@@ -143,14 +146,14 @@ export async function testarChatbot(pergunta: string): Promise<Resultado<string>
   try {
     await exigirLogin();
     const config = await lerConfig({ semCache: true });
-    if (!config.openaiApiKey) return { ok: false, erro: "Salve a chave da OpenAI antes de testar." };
-    const openai = createOpenAI({ apiKey: config.openaiApiKey });
+    if (!config.openaiApiKey) return { ok: false, erro: "Salve a chave da OpenAI ou do OpenRouter antes de testar." };
+    const ia = modeloIA(config.openaiApiKey, config.modelo);
     const { text } = await generateText({
-      model: openai(config.modelo),
+      model: ia.model,
       instructions: montarInstrucoes(config),
       messages: [{ role: "user", content: pergunta.slice(0, 1200) }],
       maxOutputTokens: 1200,
-      ...(aceitaRaciocinio(config.modelo) ? { reasoning: "low" as const } : {}),
+      ...ia.extras,
     });
     return { ok: true, dados: text };
   } catch (e) {
@@ -182,7 +185,6 @@ export async function falarComEditor(
 ): Promise<Resultado<{ texto: string; propostas: Proposta[] }>> {
   try {
     await exigirLogin();
-    if (!githubConfigurado()) return { ok: false, erro: "Configure GITHUB_TOKEN e GITHUB_REPO na Vercel." };
     const filtradas = mensagens
       .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-12);
@@ -208,8 +210,20 @@ export async function confirmarPropostas(propostas: Proposta[]): Promise<Resulta
     return {
       ok: true,
       dados: commits[commits.length - 1]?.html_url,
-      msg: "Alteração enviada. O site atualiza em 1 a 2 minutos.",
+      msg: githubConfigurado()
+        ? "Alteração enviada. O site atualiza em 1 a 2 minutos."
+        : "Salvo nos arquivos locais do projeto.",
     };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+/** Edição feita direto na prévia (duplo clique no texto). Devolve a proposta, sem gravar. */
+export async function editarTextoDireto(antigo: string, novo: string): Promise<Resultado<Proposta>> {
+  try {
+    await exigirLogin();
+    return { ok: true, dados: await propostaDeTexto(String(antigo ?? "").slice(0, 2000), String(novo ?? "").slice(0, 2000)) };
   } catch (e) {
     return falha(e);
   }

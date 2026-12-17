@@ -1,8 +1,8 @@
-import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { after } from "next/server";
 import { lerConfig } from "@/lib/chatConfig";
-import { aceitaRaciocinio, montarInstrucoes } from "@/lib/chatPrompt";
+import { montarInstrucoes } from "@/lib/chatPrompt";
+import { modeloIA } from "@/lib/provedorIA";
 import { descarregarUso, reservarMensagem } from "@/lib/usoChat";
 
 export const runtime = "nodejs";
@@ -77,13 +77,13 @@ export async function POST(req: Request) {
     return Response.json({ erro: "Limite de mensagens atingido por hoje." }, { status: 429 });
   }
 
-  const openai = createOpenAI({ apiKey: config.openaiApiKey });
+  const ia = modeloIA(config.openaiApiKey, config.modelo);
   const resultado = streamText({
-    model: openai(config.modelo),
+    model: ia.model,
     instructions: montarInstrucoes(config),
     messages: mensagens,
     maxOutputTokens: 1200,
-    ...(aceitaRaciocinio(config.modelo) ? { reasoning: "low" as const } : {}),
+    ...ia.extras,
     onError: ({ error }) => console.error("[chat]", error),
   });
 
