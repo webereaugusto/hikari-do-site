@@ -15,9 +15,9 @@ import { montarInstrucoes } from "@/lib/chatPrompt";
 import { OPENROUTER_URL, ehOpenRouter, modeloIA, modeloSemPrefixo } from "@/lib/provedorIA";
 import {
   aplicarPropostas,
-  conversarEditor,
+  listarVersoes,
   propostaDeTexto,
-  type MensagemEditor,
+  voltarParaVersao,
   type Proposta,
 } from "@/lib/editorSite";
 import {
@@ -27,7 +27,7 @@ import {
   type Professor,
   type SecaoCurriculo,
 } from "@/content/site";
-import { desfazerUltimo, githubConfigurado, PREFIXO_COMMIT, ultimoCommit } from "@/lib/github";
+import { githubConfigurado, PREFIXO_COMMIT } from "@/lib/github";
 import { gravarLinksMenu, lerLinksMenu } from "@/lib/linkMenu";
 import { registrarFalha, registrarSucesso, verificarBloqueio } from "@/lib/tentativasLogin";
 import { validarLinksMenu, type LinksMenu } from "@/lib/linkMenuDados";
@@ -161,48 +161,6 @@ export async function testarChatbot(pergunta: string): Promise<Resultado<string>
   }
 }
 
-const DATA_URL_IMAGEM = /^data:image\/(png|jpeg|jpg|webp);base64,/i;
-const MAX_IMAGENS = 2;
-const MAX_BYTES_IMAGEM = 1.5 * 1024 * 1024;
-
-function limparImagens(imagens: unknown, permitir: boolean): string[] | undefined {
-  if (!permitir || !Array.isArray(imagens) || imagens.length === 0) return undefined;
-  const limpas: string[] = [];
-  for (const img of imagens.slice(0, MAX_IMAGENS)) {
-    if (typeof img !== "string" || !DATA_URL_IMAGEM.test(img)) {
-      throw new Error("Imagem inválida. Use PNG, JPEG ou WebP.");
-    }
-    const base64 = img.split(",", 2)[1] ?? "";
-    const bytes = Math.ceil((base64.length * 3) / 4);
-    if (bytes > MAX_BYTES_IMAGEM) throw new Error("Cada print pode ter no máximo cerca de 1,5 MB.");
-    limpas.push(img);
-  }
-  return limpas.length ? limpas : undefined;
-}
-
-export async function falarComEditor(
-  mensagens: MensagemEditor[],
-): Promise<Resultado<{ texto: string; propostas: Proposta[] }>> {
-  try {
-    await exigirLogin();
-    const filtradas = mensagens
-      .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(-12);
-    const indiceUltimaUser = filtradas.map((m) => m.role).lastIndexOf("user");
-    const limpas: MensagemEditor[] = filtradas.map((m, i) => ({
-      role: m.role,
-      content: m.content.slice(0, 2000),
-      imagens: limparImagens(m.imagens, i === indiceUltimaUser),
-    }));
-    if (limpas.length === 0 || limpas[limpas.length - 1].role !== "user") {
-      return { ok: false, erro: "Envie um pedido válido." };
-    }
-    return { ok: true, dados: await conversarEditor(limpas) };
-  } catch (e) {
-    return falha(e);
-  }
-}
-
 export async function confirmarPropostas(propostas: Proposta[]): Promise<Resultado<string>> {
   try {
     await exigirLogin();
@@ -229,11 +187,26 @@ export async function editarTextoDireto(antigo: string, novo: string): Promise<R
   }
 }
 
-export async function desfazer(): Promise<Resultado<string>> {
+export async function versoesEditor(): Promise<Resultado<Awaited<ReturnType<typeof listarVersoes>>>> {
   try {
     await exigirLogin();
-    const commit = await desfazerUltimo();
-    return { ok: true, dados: commit?.html_url, msg: "Última alteração desfeita. O site volta em 1 a 2 minutos." };
+    return { ok: true, dados: await listarVersoes() };
+  } catch (e) {
+    return falha(e);
+  }
+}
+
+/** Volta os textos do site para uma versão do histórico (null = antes de todas as edições). */
+export async function voltarVersao(id: string | null): Promise<Resultado<string>> {
+  try {
+    await exigirLogin();
+    const r = await voltarParaVersao(id);
+    const aviso = r.puladas > 0 ? ` ${r.puladas} texto(s) já tinham mudado por outro caminho e ficaram como estão.` : "";
+    return {
+      ok: true,
+      dados: r.commits[r.commits.length - 1]?.html_url,
+      msg: (githubConfigurado() ? "Versão restaurada. O site atualiza em 1 a 2 minutos." : "Versão restaurada nos arquivos locais.") + aviso,
+    };
   } catch (e) {
     return falha(e);
   }
@@ -405,12 +378,3 @@ export async function salvarLinksMenu(lista: { texto: string; url: string }[]): 
   }
 }
 
-export async function statusRepositorio(): Promise<Resultado<{ mensagem: string; data: string; url: string } | null>> {
-  try {
-    await exigirLogin();
-    if (!githubConfigurado()) return { ok: true, dados: null };
-    return { ok: true, dados: await ultimoCommit() };
-  } catch (e) {
-    return falha(e);
-  }
-}

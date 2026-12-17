@@ -16,6 +16,8 @@ export const PASTA_FOTOS_PROFESSORES = "public/img/professores/";
 
 /** Arquivo gravado pela aba "Links do menu" do painel (sublinks do item "Links"). */
 export const ARQUIVO_LINK_MENU = "content/link-menu.json";
+/** Histórico das trocas de texto feitas pelo editor visual (para voltar versões). */
+export const ARQUIVO_HISTORICO = "content/historico-editor.json";
 
 export const PREFIXO_COMMIT = "admin:";
 
@@ -41,6 +43,7 @@ function ehPermitido(caminho: string) {
     ehEditavel(caminho) ||
     caminho === ARQUIVO_PROFESSORES ||
     caminho === ARQUIVO_LINK_MENU ||
+    caminho === ARQUIVO_HISTORICO ||
     ehFotoProfessor(caminho)
   );
 }
@@ -92,6 +95,12 @@ export async function lerArquivo(
   const arquivo = await lerBruto(caminho, ref);
   if (!arquivo) throw new Error(`Arquivo ${caminho} não encontrado no repositório.`);
   return { conteudo: arquivo.dados.toString("utf8"), sha: arquivo.sha };
+}
+
+/** Lê um arquivo que pode ainda não existir no repositório. */
+export async function lerArquivoOpcional(caminho: typeof ARQUIVO_HISTORICO): Promise<ArquivoRemoto | null> {
+  const arquivo = await lerBruto(caminho);
+  return arquivo ? { conteudo: arquivo.dados.toString("utf8"), sha: arquivo.sha } : null;
 }
 
 /** Cria ou atualiza um arquivo. Sem `sha`, o arquivo precisa ser novo. */

@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.15.8"],
   experimental: {
     serverActions: {
-      // Prints do editor (até 2 JPEGs reduzidos) entram no body da server action.
+      // Fotos dos professores (WebP em base64) entram no body da server action.
       bodySizeLimit: "4mb",
     },
   },
