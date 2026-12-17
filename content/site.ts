@@ -135,7 +135,7 @@ export const site = {
     titulo: "Agora que você já nos conhece, vem treinar com a gente.",
     subtitulo: "A aula experimental é o próximo passo! Venha nos conhecer!",
     texto:
-      "A Hikari Do fica no Jardim Garcia, em Campinas, na Associação de Moradores do bairro, perto de quem mora no Jardim Garcia e nos bairros vizinhos. Professores e alunos no tatame, de verdade.",
+      "A Hikari Do fica no Jardim Garcia, em Campinas, na Associação de Moradores do bairro, perto de quem mora no Jardim Garcia e nos bairros vizinhos. Professores e alunos de verdade, no tatame e na dança.",
     imagem: "/img/professores.webp",
     imagemAlt:
       "Professores de faixa preta e aluno do Hikari Do com certificado, após graduação de Jiu-Jitsu em Campinas",
@@ -229,7 +229,7 @@ export const site = {
     {
       nome: "Ballet",
       descricao:
-        "Postura, alongamento e técnica clássica, com a delicadeza e a disciplina que são a base de toda dança.",
+        "Postura, alongamento e técnica clássica pela metodologia Vaganova, com turmas de baby class, infantil, juvenil e adulto.",
       tags: ["Postura", "Flexibilidade", "Técnica"],
       foco: "Base clássica, graça e disciplina.",
     },
@@ -260,9 +260,9 @@ export const site = {
   professoresTexto: {
     eyebrow: "Quem te ensina",
     titulo: "Professores de verdade,",
-    destaque: "no tatame com você.",
+    destaque: "do tatame ao palco.",
     texto:
-      "Faixas pretas e instrutores graduados que acompanham cada aluno de perto, do primeiro treino à próxima faixa.",
+      "Faixas pretas, árbitros federados e professora de ballet capacitada na metodologia Vaganova. Gente que acompanha cada aluno de perto, do primeiro treino à próxima faixa ou à próxima apresentação.",
   },
   ...(() => {
     const cadastro = lerCadastroProfessores(listaProfessores);
@@ -289,7 +289,7 @@ export const site = {
   ],
 
   sobre:
-    "No Hikari Do você aprende artes marciais com professores que acompanham cada aluno de perto, e ainda conta com atividades coletivas de dança e fitness: Ballet, Jazz, Fit Dance e Zumba. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança e defesa pessoal, e as crianças ganham disciplina e foco.",
+    "No Hikari Do você aprende artes marciais e dança com professores que acompanham cada aluno de perto: Jiu-Jitsu, Judô, Kung Fu e Muay Thai no tatame, e Ballet, Jazz, Fit Dance e Zumba nas atividades coletivas. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança, postura e defesa pessoal, e as crianças ganham disciplina, foco e coordenação.",
 
   beneficios: [
     {
@@ -300,7 +300,7 @@ export const site = {
       imagem: "/img/kids.webp",
       itens: [
         "Disciplina, foco e respeito que aparecem em casa e na escola",
-        "Coordenação motora, equilíbrio e gasto de energia",
+        "Coordenação motora, equilíbrio, ritmo e gasto de energia",
         "Autoconfiança e postura contra o bullying",
         "Amizades longe das telas",
       ],
@@ -327,7 +327,7 @@ export const site = {
       itens: [
         "Defesa pessoal para se sentir segura no dia a dia",
         "Ambiente respeitoso e acolhedor, sem julgamentos",
-        "Força, flexibilidade e autoestima",
+        "Força, flexibilidade e autoestima, no tatame ou na dança",
         "Professores que adaptam o treino ao seu ritmo",
       ],
     },
@@ -445,7 +445,7 @@ export const site = {
     {
       pergunta: "Vocês têm aulas de dança?",
       resposta:
-        "Sim. Além das artes marciais, temos atividades coletivas de Ballet, Jazz, Fit Dance e Zumba. Peça os horários pelo WhatsApp.",
+        "Sim. Temos Ballet e Jazz, com turmas de baby class, infantil, juvenil e adulto, além de Fit Dance e Zumba. Peça os horários pelo WhatsApp.",
     },
     {
       pergunta: "Posso conhecer o espaço antes?",
@@ -486,6 +486,7 @@ export function linkWhatsAppQuiz(perfil: string, objetivo: string, modalidade: s
 
 /** Regras simples do quiz: perfil + objetivo => modalidade. */
 export function recomendarModalidade(perfil: string, objetivo: string) {
+  if (objetivo === "danca") return perfil === "adulto" ? "Jazz" : "Ballet";
   if (perfil === "crianca") {
     if (objetivo === "condicionamento") return "Muay Thai";
     if (objetivo === "tecnica") return "Kung Fu";

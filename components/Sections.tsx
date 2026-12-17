@@ -211,7 +211,7 @@ export function Galeria() {
             <span className="text-poster-orange lg:block">uma equipe</span> <span className="lg:block">no tatame.</span>
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-poster-cream/85 lg:max-w-[min(25rem,25vw)] lg:text-[1.05rem]">
-            Crianças, jovens e adultos treinando juntos, com respeito e evolução de verdade em cada faixa.
+            Crianças, jovens e adultos treinando juntos, com respeito e evolução de verdade, no tatame e na dança.
           </p>
         </Reveal>
       </div>
@@ -389,8 +389,8 @@ export function AtividadesColetivas() {
             </h2>
           </div>
           <p className="max-w-[26rem] text-base leading-relaxed font-medium text-stone-800 md:justify-self-end md:text-lg">
-            Ballet, Jazz, Fit Dance e Zumba em turma, para quem quer se movimentar com música, ganhar fôlego e se
-            divertir.
+            Ballet e Jazz com professora capacitada na metodologia Vaganova e grupo de competição premiado. E Fit Dance e
+            Zumba para quem quer se movimentar com música, ganhar fôlego e se divertir.
           </p>
         </Reveal>
 

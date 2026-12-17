@@ -46,11 +46,11 @@ export default function BeneficiosTabs() {
             id="beneficios-titulo"
             className="font-display mt-2 text-[clamp(2.3rem,5.6vw,4.6rem)] leading-[0.9] font-black tracking-[-0.01em] text-charcoal uppercase italic"
           >
-            O que as artes marciais fazem por você e pelos seus{" "}
+            O que o treino e a dança fazem por você e pelos seus{" "}
             <span className="text-poster-orange">filhos.</span>
           </h2>
           <p className="mt-4 text-lg font-semibold text-charcoal/85">
-            Escolha o perfil e veja o que muda fora do tatame.
+            Escolha o perfil e veja o que muda fora da aula.
           </p>
 
           <div
@@ -90,7 +90,7 @@ export default function BeneficiosTabs() {
             <span className="beneficio-foto-detalhe" aria-hidden />
             <img
               src={atual.imagem}
-              alt={`Aula de artes marciais: ${atual.publico.toLowerCase()}`}
+              alt={`Aula no Hikari Do: ${atual.publico.toLowerCase()}`}
               width={1000}
               height={750}
               loading="lazy"

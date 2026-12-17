@@ -16,6 +16,7 @@ const objetivos = [
   { id: "condicionamento", label: "Condicionamento e queima calórica" },
   { id: "disciplina", label: "Disciplina e foco" },
   { id: "tecnica", label: "Técnica e superação" },
+  { id: "danca", label: "Dança e expressão" },
 ] as const;
 
 function Etapa({
@@ -47,7 +48,7 @@ export default function QuizModalidade() {
   const recomendada = useMemo(() => {
     if (!perfil || !objetivo) return null;
     const nome = recomendarModalidade(perfil, objetivo);
-    return site.modalidades.find((m) => m.nome === nome) ?? null;
+    return [...site.modalidades, ...site.atividadesColetivas].find((m) => m.nome === nome) ?? null;
   }, [perfil, objetivo]);
 
   const perfilLabel = perfis.find((p) => p.id === perfil)?.label ?? "";
@@ -67,7 +68,7 @@ export default function QuizModalidade() {
             id="quiz-titulo"
             className="font-display mt-1 text-[clamp(2.5rem,6vw,4.4rem)] leading-[0.9] font-black tracking-tight uppercase italic"
           >
-            <span className="text-charcoal">Qual arte marcial </span>
+            <span className="text-charcoal">Qual aula </span>
             <span className="text-poster-orange">combina com você?</span>
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-stone-800 md:text-lg">
@@ -97,7 +98,7 @@ export default function QuizModalidade() {
                   aria-pressed={objetivo === o.id}
                   disabled={!perfil}
                   onClick={() => setObjetivo(o.id)}
-                  className="quiz-option"
+                  className={`quiz-option${o.id === "danca" ? " col-span-full" : ""}`}
                 >
                   {o.label}
                 </button>
