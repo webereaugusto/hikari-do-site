@@ -20,9 +20,11 @@ import {
   type Proposta,
 } from "@/lib/editorSite";
 import {
+  SECOES_CURRICULO,
   normalizarColunasProfessores,
   type ColunasProfessores,
   type Professor,
+  type SecaoCurriculo,
 } from "@/content/site";
 import { desfazerUltimo, githubConfigurado, PREFIXO_COMMIT, ultimoCommit } from "@/lib/github";
 import { gravarLinksMenu, lerLinksMenu } from "@/lib/linkMenu";
@@ -223,7 +225,13 @@ export async function desfazer(): Promise<Resultado<string>> {
   }
 }
 
-export type DadosProfessor = { nome: string; titulo: string; curriculo: string; fotoNova?: string };
+export type DadosProfessor = {
+  nome: string;
+  titulo: string;
+  curriculo: string;
+  fotoNova?: string;
+  bio?: string;
+} & Partial<Record<SecaoCurriculo, string[]>>;
 export type ListaProfessores = { lista: Professor[]; colunas: ColunasProfessores; link?: string };
 
 const PUBLICADO = githubConfigurado()
@@ -242,7 +250,17 @@ function limparDados(dados: DadosProfessor) {
   const curriculo = String(dados.curriculo ?? "").trim().slice(0, LIMITES.curriculo);
   if (!nome) throw new Error("Informe o nome do professor.");
   if (!curriculo) throw new Error("Escreva o mini currículo.");
-  return { nome, titulo, curriculo };
+  const bio = String(dados.bio ?? "").trim().slice(0, LIMITES.bio);
+  // Campos vazios saem do JSON (undefined) para o cadastro continuar enxuto.
+  const completo: Pick<Professor, "bio" | SecaoCurriculo> = { bio: bio || undefined };
+  for (const { chave } of SECOES_CURRICULO) {
+    const itens = (Array.isArray(dados[chave]) ? dados[chave] : [])
+      .map((t) => String(t ?? "").trim().slice(0, LIMITES.item))
+      .filter(Boolean)
+      .slice(0, LIMITES.itens);
+    completo[chave] = itens.length ? itens : undefined;
+  }
+  return { nome, titulo, curriculo, ...completo };
 }
 
 async function respostaLista(lista: Professor[], link?: string): Promise<ListaProfessores> {

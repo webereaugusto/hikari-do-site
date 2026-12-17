@@ -1,9 +1,11 @@
-import { linkWhatsApp, linkWhatsAppModalidade, nomeDoLocal, site } from "@/content/site";
+import { linkWhatsApp, linkWhatsAppModalidade, nomeDoLocal, site, temCurriculoCompleto } from "@/content/site";
 import { lerLinksMenu } from "@/lib/linkMenu";
 import { TITULO_LINKS_MENU } from "@/lib/linkMenuDados";
 import { lerCadastro } from "@/lib/professores";
 import ChatButton from "./ChatButton";
 import Contador from "./Contador";
+import CurriculoPopup from "./CurriculoPopup";
+import GaleriaDanca, { type FotoGaleria } from "./GaleriaDanca";
 import HeaderScroll from "./HeaderScroll";
 import MenuLinks from "./MenuLinks";
 import MenuNinja, { type ItemMenu } from "./MenuNinja";
@@ -356,6 +358,7 @@ export async function Professores() {
                   </p>
                 )}
                 <p className="mt-3 text-sm leading-relaxed text-hero-cream/80">{p.curriculo}</p>
+                {temCurriculoCompleto(p) && <CurriculoPopup professor={p} />}
               </div>
             </Reveal>
           ))}
@@ -423,10 +426,22 @@ export function AtividadesColetivas() {
             </Reveal>
           ))}
         </ul>
+
+        <Reveal className="mt-14 md:mt-16">
+          <GaleriaDanca fotos={FOTOS_DANCA} titulo="No palco" legenda="Apresentações das turmas de Ballet e Jazz" />
+        </Reveal>
       </div>
     </section>
   );
 }
+
+const FOTOS_DANCA: FotoGaleria[] = [
+  { src: "/img/danca/danca-3.webp", largura: 960, altura: 1200, alt: "Crianças e adolescentes em figurinos coloridos durante apresentação no palco" },
+  { src: "/img/danca/danca-1.webp", largura: 1176, altura: 1200, alt: "Aluna de ballet sentada no palco, lendo um livreto em cenário de cogumelos coloridos" },
+  { src: "/img/danca/danca-2.webp", largura: 909, altura: 1200, alt: "Atriz em figurino rosa segurando uma vassoura diante de um cenário de floresta" },
+  { src: "/img/danca/danca-4.webp", largura: 675, altura: 1200, alt: "Apresentação de dança no palco, com duas bailarinas e artistas em tecidos suspensos" },
+  { src: "/img/danca/danca-5.webp", largura: 554, altura: 1200, alt: "Aluna de figurino rosa em apresentação de palco, com cenário de cogumelos ao fundo" },
+];
 
 export function Depoimentos() {
   const p = site.provaSocial;

@@ -27,9 +27,34 @@ export type Professor = {
   curriculo: string;
   /** Caminho em public/img/professores. */
   foto: string;
+  /** Currículo completo, mostrado no popup "Ver currículo". Tudo opcional. */
+  bio?: string;
+  experiencia?: string[];
+  formacao?: string[];
+  cursos?: string[];
+  conquistas?: string[];
 };
 
-export const LIMITES_PROFESSOR = { nome: 60, titulo: 80, curriculo: 320 };
+export const LIMITES_PROFESSOR = { nome: 60, titulo: 80, curriculo: 320, bio: 1500, item: 220, itens: 20 };
+
+/**
+ * Listas do currículo completo. No painel, cada linha vira um item; o que vier depois de " — "
+ * aparece como detalhe (ex.: "Professora de Ballet — Prodança Ballet · 2013 – atual").
+ */
+export const SECOES_CURRICULO = [
+  { chave: "experiencia", titulo: "Experiência", exemplo: "Professora de Ballet — Prodança Ballet · 2013 – atual" },
+  { chave: "formacao", titulo: "Formação", exemplo: "Licenciatura em Educação Física — UniCV, 2024" },
+  { chave: "cursos", titulo: "Cursos", exemplo: "Metodologia Vaganova · 30h — Escola do Teatro Bolshoi (2025)" },
+  { chave: "conquistas", titulo: "Conquistas", exemplo: "Campeão Sul-Americano IBJJF, faixa azul (2015)" },
+] as const;
+
+export type SecaoCurriculo = (typeof SECOES_CURRICULO)[number]["chave"];
+
+export const SEPARADOR_DETALHE = " — ";
+
+export function temCurriculoCompleto(p: Professor) {
+  return Boolean(p.bio?.trim()) || SECOES_CURRICULO.some((s) => (p[s.chave]?.length ?? 0) > 0);
+}
 export const COLUNAS_PROFESSORES = [2, 3, 4, 5] as const;
 export type ColunasProfessores = (typeof COLUNAS_PROFESSORES)[number];
 

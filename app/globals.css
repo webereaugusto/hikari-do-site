@@ -1334,6 +1334,149 @@ section[id] {
   transform: skewX(-24deg);
 }
 
+/* ---------- Popup do currículo (cartão carvão, editado pelo painel) ---------- */
+
+.curriculo-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-width: none;
+  height: fit-content;
+  max-height: min(88vh, 52rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f3ead8;
+  overflow: visible;
+}
+
+.curriculo-dialog::backdrop {
+  background: rgba(10, 9, 8, 0.8);
+  backdrop-filter: blur(3px);
+}
+
+.curriculo-dialog[open] {
+  animation: curriculo-entra 0.25s ease both;
+}
+
+@keyframes curriculo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curriculo-dialog[open] {
+    animation: none;
+  }
+}
+
+.curriculo-cartao {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88vh, 52rem);
+  background: #141311;
+  border-top: 4px solid #d82e08;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.curriculo-topo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border-bottom: 1px solid rgba(243, 234, 216, 0.14);
+}
+
+.curriculo-foto {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .curriculo-topo {
+    padding: 1.5rem 1.75rem 1.25rem;
+    gap: 1.25rem;
+  }
+  .curriculo-foto {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+}
+
+.curriculo-fechar-x {
+  align-self: start;
+}
+
+.curriculo-fechar-x button {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: rgba(243, 234, 216, 0.75);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.curriculo-fechar-x button:hover,
+.curriculo-fechar-x button:focus-visible {
+  color: #f3ead8;
+  background: rgba(243, 234, 216, 0.1);
+}
+
+.curriculo-conteudo {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 234, 216, 0.3) transparent;
+  padding: 1.25rem 1.25rem 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .curriculo-conteudo {
+    padding: 1.5rem 1.75rem 2rem;
+  }
+}
+
+.curriculo-secao {
+  margin-top: 1.75rem;
+}
+
+.curriculo-secao h3 {
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d82e08;
+}
+
+.curriculo-secao ul {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.curriculo-secao li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.curriculo-secao li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.35rem;
+  height: 0.35rem;
+  background: #d82e08;
+}
+
 /* ---------- Quiz (papel creme + painel carvão em diagonal) ---------- */
 
 .section-quiz {
@@ -2650,4 +2793,215 @@ section[id] {
   .ninja-menu.is-open .ninja-hanko {
     opacity: 1;
   }
+}
+
+/* ---------- Galeria da dança (miniaturas estilo perfil + visualizador de post) ---------- */
+
+.galeria-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  padding: 2px;
+  background: linear-gradient(135deg, #f59e0b, #d82e08 55%, #7c1d06);
+}
+
+.galeria-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: contain;
+  background: #141311;
+  border: 2px solid #f3ead8;
+  padding: 3px;
+}
+
+.galeria-avatar.pequeno {
+  width: 2rem;
+  height: 2rem;
+}
+
+.galeria-avatar.pequeno img {
+  border-color: #fff;
+  padding: 2px;
+}
+
+.galeria-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .galeria-grade {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+.galeria-grade button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #141311;
+  cursor: pointer;
+}
+
+.galeria-grade img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.galeria-grade button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 19, 17, 0.3);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.galeria-grade button:hover img,
+.galeria-grade button:focus-visible img {
+  transform: scale(1.05);
+}
+
+.galeria-grade button:hover::after,
+.galeria-grade button:focus-visible::after {
+  opacity: 1;
+}
+
+.galeria-visor {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.galeria-visor::backdrop {
+  background: rgba(10, 9, 8, 0.88);
+}
+
+.galeria-visor[open] {
+  animation: galeria-abre 0.2s ease both;
+}
+
+@keyframes galeria-abre {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria-visor[open] {
+    animation: none;
+  }
+}
+
+.galeria-post {
+  background: #fff;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+.galeria-post-foto {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100vh - 9rem);
+  margin: 0 auto;
+  background: #141311;
+}
+
+.galeria-post-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: galeria-abre 0.2s ease both;
+}
+
+.galeria-nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #141311;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding-bottom: 3px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.15s ease;
+}
+
+.galeria-nav:hover,
+.galeria-nav:focus-visible {
+  background: #fff;
+}
+
+.galeria-nav.esquerda {
+  left: 0.6rem;
+}
+
+.galeria-nav.direita {
+  right: 0.6rem;
+}
+
+.galeria-pontos {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.galeria-pontos span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: background-color 0.2s ease;
+}
+
+.galeria-pontos span.ativo {
+  background: #fff;
+}
+
+.galeria-post-legenda {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.galeria-fechar {
+  position: absolute;
+  bottom: 100%;
+  right: -0.4rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
 }

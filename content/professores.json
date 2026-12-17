@@ -1,33 +1,101 @@
 {
-  "colunas": 4,
+  "colunas": 2,
   "itens": [
     {
-      "id": "renato-fagiani",
-      "nome": "Renato Fagiani",
-      "titulo": "Faixa preta 3º grau · Jiu-Jitsu",
-      "curriculo": "Treina há mais de 20 anos e fundou a equipe de Jiu-Jitsu do Hikari Do. Campeão paulista e brasileiro master, forma alunos do primeiro dia no tatame até a faixa preta.",
-      "foto": "/img/professores/renato-fagiani-mx42eg87.webp"
+      "id": "alexandre-fagiani",
+      "nome": "Alexandre Fagiani",
+      "titulo": "Faixa preta · Jiu-Jitsu",
+      "curriculo": "Ensina Jiu-Jitsu desde 2013 e coordena projeto social em Campinas. Faixa preta registrado na FPJJ, CBJJ e IBJJF, especialista em Treinamento Desportivo e integrante da arbitragem da FPJJ.",
+      "foto": "/img/professores/alexandre-fagiani.webp",
+      "bio": "Com trajetória no ensino do Jiu-Jitsu desde 2013, une a vivência prática dos tatames à formação acadêmica e pedagógica. É especialista em Treinamento Desportivo e Treinamento de Artes Marciais, com pós-graduações na área, e faixa preta registrado na Federação Paulista de Jiu-Jitsu (FPJJ), na Confederação Brasileira de Jiu-Jitsu (CBJJ) e na Federação Internacional de Jiu-Jitsu (IBJJF), integrando também a Equipe de Arbitragem da FPJJ.",
+      "experiencia": [
+        "Coordenador de projeto e instrutor — Campinas/SP · Desde 2019",
+        "Monitor responsável — Associação Desportiva Tatame Solidário · 2015 – 2019",
+        "Auxiliar de aulas — Associação Desportiva Tatame Solidário · Desde 2013"
+      ],
+      "formacao": [
+        "Especialista em Treinamento Desportivo e Treinamento de Artes Marciais — Pós-graduações concluídas em 05/2024 pelo Instituto Prisma EAD",
+        "Licenciatura em Educação Física — Universidade Cidade Verde (UniCV), previsão de conclusão em 12/2024",
+        "Bacharelado em Direito — Universidade São Francisco, concluído em 12/2000"
+      ],
+      "cursos": [
+        "Treinamento Desportivo e Educação Física Escolar — Instituto Prisma EAD",
+        "Treinamento de Artes Marciais Mistas — Instituto Prisma EAD",
+        "Treinamento Desportivo: Jogos, Testes e Provas — Instituto Prisma EAD",
+        "Treinamento Desportivo EAD",
+        "Capacitação Profissional em Jiu-Jitsu Kids — 160 horas",
+        "Metodologia em Jiu-Jitsu Infantil",
+        "Primeiros Socorros para Praticantes de Artes Marciais",
+        "Retomada Segura das Aulas e Práticas de Artes Marciais",
+        "Parajiu-Jitsu – Inclusão — FBJJP",
+        "Comunicação Não Violenta e Liderança Colaborativa — Educorp – Unicamp",
+        "Capacitação Pedagógica no Programa Forças no Esporte — Força Aérea Brasileira",
+        "Treinamento Desportivo Aplicado às Lutas",
+        "Arbitragem — Aprovação em cursos da FPJJ e da FJJ Maranhão",
+        "Seminário de Regras da IBJJF — Aprovação"
+      ],
+      "conquistas": [
+        "Medalha de Mérito Esportivo, Prefeitura Municipal de Indaiatuba (2026)",
+        "Medalha de Mérito Esportivo, Federação Paulista de Jiu-Jitsu (2016 e 2020)",
+        "Campeão Sul-Americano IBJJF, ouro na categoria Pluma, faixa azul (2015)",
+        "São Paulo Open IBJJF, ouro no Gi, prata no Absoluto e bronze no NoGi, faixa azul (2015)",
+        "Campeão do Master Pro, ouro, faixa roxa (2017)",
+        "Bronze no Campeonato Brasileiro, faixa azul (2015)",
+        "Múltiplos pódios em etapas do Circuito Aberto Paulista e do Campeonato Paulista da FPJJ (2015 a 2019)"
+      ]
     },
     {
-      "id": "akemi-tanaka",
-      "nome": "Akemi Tanaka",
-      "titulo": "Faixa preta 2º dan · Judô",
-      "curriculo": "Começou no judô aos 6 anos e competiu pela seleção paulista. Hoje se dedica às turmas kids, com foco em quedas seguras, coordenação e disciplina.",
-      "foto": "/img/professores/akemi-tanaka-mx42f2ao.webp"
+      "id": "bruna-araujo",
+      "nome": "Bruna Araujo",
+      "titulo": "Professora de Ballet Clássico",
+      "curriculo": "13 anos de ballet, com Metodologia Vaganova pela Escola do Teatro Bolshoi no Brasil. Dá aulas de baby class, infantil, juvenil e adulto, e coreografa grupo de competição premiado, convidado para a Portugal Dance Competition.",
+      "foto": "/img/professores/bruna-araujo.webp",
+      "bio": "Professora de ballet com 13 anos de experiência, capacitada em Metodologia Vaganova (1º ano) pela Escola do Teatro Bolshoi no Brasil e cursando Extensão Universitária em Metodologia Vaganova. Atua com baby class, infantil, juvenil e adulto. Coreógrafa de grupo de competição premiado em festivais e convidado para a Portugal Dance Competition.",
+      "experiencia": [
+        "Professora de Ballet Clássico — Prodança Ballet · 2013 – atual",
+        "Professora de Ballet · Baby Class — Escola Contemporânea Kids · 2026 – atual",
+        "Professora de Ballet Clássico — Studio Belle Ramos Abib · 2020 – 2021",
+        "Professora de Ballet Clássico — Escola Infantil Feliz Infância · 2019"
+      ],
+      "formacao": [
+        "Extensão Universitária em Metodologia Vaganova — Mostra Dança · em andamento",
+        "Metodologia Vaganova, 1º ano · 30h — Escola do Teatro Bolshoi no Brasil (2025)"
+      ],
+      "cursos": [
+        "Composição Coreográfica · 4h — Matheus Dalla Rosa Brusa (2026)",
+        "Dicionário do Ballet Clássico · 3h — ON Danse (2026)",
+        "Qualificação para Professores — Paola Bortolo (2018)",
+        "Ballet Clássico Intermediário — Jorge Teixeira, Festival de Joinville (2015)",
+        "Ballet Clássico · Jazz · Contemporâneo — Prodança Ballet (2012 – 2019)"
+      ],
+      "conquistas": [
+        "Convite internacional: grupo de competição convidado para a Portugal Dance Competition",
+        "Premiações em 2026: Dançarte (Salto/SP), Valinhos e Campinas",
+        "Prêmio Melhor Grupo Kids: Festival de Dança de Valinhos (2025)"
+      ]
     },
     {
-      "id": "marcos-lima",
-      "nome": "Marcos Lima",
-      "titulo": "Instrutor faixa preta · Kung Fu",
-      "curriculo": "Mais de 15 anos de Kung Fu estilo Shaolin do Norte. Trabalha bases, formas e flexibilidade com turmas de adolescentes e adultos, do iniciante ao avançado.",
-      "foto": "/img/professores/marcos-lima-mx42fyt1.webp"
-    },
-    {
-      "id": "carla-souza",
-      "nome": "Carla Souza",
-      "titulo": "Kru · Muay Thai",
-      "curriculo": "Ex-atleta profissional com 18 lutas, graduada Kru pela Confederação Brasileira. Comanda os treinos de condicionamento e defesa pessoal, com turma acolhedora para mulheres.",
-      "foto": "/img/professores/carla-souza-mx42gfby.webp"
+      "id": "caio-zanini",
+      "nome": "Caio Zanini",
+      "titulo": "Professor · Kung Fu e Taijiquan",
+      "curriculo": "Pratica Kung Fu Choy Lat Fut desde 1999 e ensina desde 2006. Medalhista no Mundial de Kung Fu Tradicional (2019), árbitro da FPKF e da CBKW e diretor de Estilos Internos da Federação Paulista de Kung Fu.",
+      "foto": "/img/professores/caio-zanini.webp",
+      "bio": "Pratica Kung Fu desde 1999, com formação no estilo Choy Lat Fut. Começou a competir no mesmo ano e, desde 2006, também é professor, com ampla experiência no ensino e na formação de praticantes. Em 2016 iniciou os estudos em Taijiquan (Tai Chi Chuan), levando sua atuação também para as artes marciais internas chinesas. São mais de duas décadas dedicadas às artes marciais chinesas, conciliando prática, ensino, competição, arbitragem e o desenvolvimento institucional do Kung Fu e dos estilos internos.",
+      "experiencia": [
+        "Professor de Kung Fu — Desde 2006",
+        "Diretor do Departamento de Estilos Internos — Federação Paulista de Kung Fu (FPKF) · atual",
+        "Árbitro credenciado — FPKF e Confederação Brasileira de Kung Fu Wushu (CBKW)",
+        "Praticante de Kung Fu Choy Lat Fut — Desde 1999",
+        "Praticante de Taijiquan (Tai Chi Chuan) — Desde 2016"
+      ],
+      "formacao": [
+        "Graduação em História — Universidade de São Paulo (USP)",
+        "Pós-graduação em Medicina Tradicional Chinesa"
+      ],
+      "conquistas": [
+        "Medalhista no Campeonato Mundial de Kung Fu Tradicional (2019)",
+        "Medalhista em competições estaduais e nacionais ao longo de dez anos de trajetória competitiva"
+      ]
     }
   ]
 }
