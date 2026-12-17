@@ -45,6 +45,29 @@
       ]
     },
     {
+      "id": "caio-zanini",
+      "nome": "Caio Zanini",
+      "titulo": "Professor · Kung Fu e Taijiquan",
+      "curriculo": "Pratica Kung Fu Choy Lat Fut desde 1999 e ensina desde 2006. Medalhista no Mundial de Kung Fu Tradicional (2019), árbitro da FPKF e da CBKW e diretor de Estilos Internos da Federação Paulista de Kung Fu.",
+      "foto": "/img/professores/caio-zanini.webp",
+      "bio": "Pratica Kung Fu desde 1999, com formação no estilo Choy Lat Fut. Começou a competir no mesmo ano e, desde 2006, também é professor, com ampla experiência no ensino e na formação de praticantes. Em 2016 iniciou os estudos em Taijiquan (Tai Chi Chuan), levando sua atuação também para as artes marciais internas chinesas. São mais de duas décadas dedicadas às artes marciais chinesas, conciliando prática, ensino, competição, arbitragem e o desenvolvimento institucional do Kung Fu e dos estilos internos.",
+      "experiencia": [
+        "Professor de Kung Fu — Desde 2006",
+        "Diretor do Departamento de Estilos Internos — Federação Paulista de Kung Fu (FPKF) · atual",
+        "Árbitro credenciado — FPKF e Confederação Brasileira de Kung Fu Wushu (CBKW)",
+        "Praticante de Kung Fu Choy Lat Fut — Desde 1999",
+        "Praticante de Taijiquan (Tai Chi Chuan) — Desde 2016"
+      ],
+      "formacao": [
+        "Graduação em História — Universidade de São Paulo (USP)",
+        "Pós-graduação em Medicina Tradicional Chinesa"
+      ],
+      "conquistas": [
+        "Medalhista no Campeonato Mundial de Kung Fu Tradicional (2019)",
+        "Medalhista em competições estaduais e nacionais ao longo de dez anos de trajetória competitiva"
+      ]
+    },
+    {
       "id": "bruna-araujo",
       "nome": "Bruna Araujo",
       "titulo": "Professora de Ballet Clássico",
@@ -72,29 +95,6 @@
         "Convite internacional: grupo de competição convidado para a Portugal Dance Competition",
         "Premiações em 2026: Dançarte (Salto/SP), Valinhos e Campinas",
         "Prêmio Melhor Grupo Kids: Festival de Dança de Valinhos (2025)"
-      ]
-    },
-    {
-      "id": "caio-zanini",
-      "nome": "Caio Zanini",
-      "titulo": "Professor · Kung Fu e Taijiquan",
-      "curriculo": "Pratica Kung Fu Choy Lat Fut desde 1999 e ensina desde 2006. Medalhista no Mundial de Kung Fu Tradicional (2019), árbitro da FPKF e da CBKW e diretor de Estilos Internos da Federação Paulista de Kung Fu.",
-      "foto": "/img/professores/caio-zanini.webp",
-      "bio": "Pratica Kung Fu desde 1999, com formação no estilo Choy Lat Fut. Começou a competir no mesmo ano e, desde 2006, também é professor, com ampla experiência no ensino e na formação de praticantes. Em 2016 iniciou os estudos em Taijiquan (Tai Chi Chuan), levando sua atuação também para as artes marciais internas chinesas. São mais de duas décadas dedicadas às artes marciais chinesas, conciliando prática, ensino, competição, arbitragem e o desenvolvimento institucional do Kung Fu e dos estilos internos.",
-      "experiencia": [
-        "Professor de Kung Fu — Desde 2006",
-        "Diretor do Departamento de Estilos Internos — Federação Paulista de Kung Fu (FPKF) · atual",
-        "Árbitro credenciado — FPKF e Confederação Brasileira de Kung Fu Wushu (CBKW)",
-        "Praticante de Kung Fu Choy Lat Fut — Desde 1999",
-        "Praticante de Taijiquan (Tai Chi Chuan) — Desde 2016"
-      ],
-      "formacao": [
-        "Graduação em História — Universidade de São Paulo (USP)",
-        "Pós-graduação em Medicina Tradicional Chinesa"
-      ],
-      "conquistas": [
-        "Medalhista no Campeonato Mundial de Kung Fu Tradicional (2019)",
-        "Medalhista em competições estaduais e nacionais ao longo de dez anos de trajetória competitiva"
       ]
     }
   ]
