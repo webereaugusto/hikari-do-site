@@ -116,7 +116,7 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">
-            E também Ballet, Jazz, Fit Dance e Zumba. Para crianças, adolescentes e adultos, de{" "}
+            E também Ballet e Jazz. Para crianças, adolescentes e adultos, de{" "}
             {site.dias.toLowerCase()}, na {nomeDoLocal()}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:w-max sm:flex-row">
@@ -154,8 +154,8 @@ export function Faixa() {
 export function Sobre() {
   return (
     <section id="sobre" className="section-paper relative overflow-hidden py-20 md:py-28" aria-labelledby="sobre-titulo">
-      <div className={`${container} grid items-center gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-14`}>
-        <Reveal className="relative">
+      <div className={`${container} grid items-start gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-14`}>
+        <Reveal className="relative md:sticky md:top-28">
           <span className="brush-stroke" aria-hidden />
           <img
             src="/img/sobre-familia.webp"
@@ -168,15 +168,19 @@ export function Sobre() {
         </Reveal>
         <Reveal delay={100}>
           <p className="font-display text-sm font-extrabold tracking-[0.18em] text-brand uppercase italic">
-            Sobre a escola
+            {site.sobre.eyebrow}
           </p>
           <h2
             id="sobre-titulo"
             className="font-display mt-3 text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.9] font-black tracking-tight text-charcoal uppercase italic"
           >
-            Artes marciais para <span className="block text-brand">a família inteira.</span>
+            {site.sobre.titulo} <span className="block text-brand">{site.sobre.destaque}</span>
           </h2>
-          <p className="mt-6 text-base leading-relaxed text-stone-800 md:text-lg">{site.sobre}</p>
+          <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-800 md:text-lg">
+            {site.sobre.paragrafos.map((p) => (
+              <p key={p.slice(0, 40)}>{p}</p>
+            ))}
+          </div>
           <div className="mt-8 grid gap-8 border-t border-charcoal/80 pt-8 sm:grid-cols-3 sm:gap-0">
             {site.pilares.map((p, i) => (
               <Reveal
@@ -389,12 +393,12 @@ export function AtividadesColetivas() {
             </h2>
           </div>
           <p className="max-w-[26rem] text-base leading-relaxed font-medium text-stone-800 md:justify-self-end md:text-lg">
-            Ballet e Jazz com professora capacitada na metodologia Vaganova e grupo de competição premiado. E Fit Dance e
-            Zumba para quem quer se movimentar com música, ganhar fôlego e se divertir.
+            Ballet e Jazz com professora capacitada na metodologia Vaganova e grupo de competição premiado, para crianças,
+            jovens e adultos que querem se expressar com técnica e presença.
           </p>
         </Reveal>
 
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-16">
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-16">
           {lista.map((m, i) => (
             <Reveal
               as="li"

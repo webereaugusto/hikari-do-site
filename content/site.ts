@@ -91,7 +91,7 @@ export const site = {
   nome: "Hikari Do",
   atividade: "Escola de artes marciais e atividades coletivas",
   descricao:
-    "Jiu-Jitsu, Judô, Kung Fu e Tai Chi, e também Ballet, Jazz, Fit Dance e Zumba, no Jardim Garcia, em Campinas/SP. Aulas na Associação de Moradores do Jardim Garcia, de segunda a sábado, com aula experimental.",
+    "Jiu-Jitsu, Judô, Kung Fu e Tai Chi, e também Ballet e Jazz, no Jardim Garcia, em Campinas/SP. Aulas na Associação de Moradores do Jardim Garcia, de segunda a sábado, com aula experimental.",
 
   whatsapp: {
     numero: whatsappNumero,
@@ -240,20 +240,6 @@ export const site = {
       tags: ["Coreografia", "Expressão", "Ritmo"],
       foco: "Energia, estilo e presença.",
     },
-    {
-      nome: "Fit Dance",
-      descricao:
-        "Coreografias de músicas que estão em alta, num treino divertido que trabalha o corpo todo.",
-      tags: ["Diversão", "Condicionamento", "Música"],
-      foco: "Dançar e suar sem perceber.",
-    },
-    {
-      nome: "Zumba",
-      descricao:
-        "Ritmos latinos e passos fáceis de acompanhar, em uma aula animada que queima calorias.",
-      tags: ["Ritmos latinos", "Queima calórica", "Animação"],
-      foco: "Alegria, fôlego e muito ritmo.",
-    },
   ] as Modalidade[],
 
   // Cabeçalho da seção. A lista e as colunas são gerenciadas no painel (/admin).
@@ -288,8 +274,19 @@ export const site = {
     },
   ],
 
-  sobre:
-    "No Hikari Do você aprende artes marciais e dança com professores que acompanham cada aluno de perto: Jiu-Jitsu, Judô, Kung Fu e Tai Chi no tatame, e Ballet, Jazz, Fit Dance e Zumba nas atividades coletivas. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança, postura e defesa pessoal, e as crianças ganham disciplina, foco e coordenação.",
+  // Seção "Quem somos": a história da escola, um parágrafo por item.
+  sobre: {
+    eyebrow: "Quem somos",
+    titulo: "Onde tudo começou:",
+    destaque: "a luz que virou caminho.",
+    paragrafos: [
+      "Em 1º de novembro de 2021, no coração do Jardim Garcia, em Campinas, nasceu uma semente simples e urgente: usar o movimento para cuidar de pessoas. Antes de ser marca, grade ou vitrine, a história da Hikari Do começou como um projeto social movido por uma certeza — saúde, bem-estar e prazer não podem ser privilégio, e uma escola tem o poder de se tornar uma segunda família.",
+      "O tempo cobra maturidade. As mudanças de gestão, os desafios do dia a dia e a própria responsabilidade de sustentar um trabalho sério pediram um passo à frente. Foi dessa travessia que nasceu a Hikari Do — o caminho de luz. Não para apagar as origens, mas para honrá-las com estrutura, constância e visão de futuro: formar cidadãos por meio de filosofia, respeito, disciplina e valores que resistem a qualquer moda.",
+      "O que começou com a firmeza do Jiu-Jitsu e do Judô agora se abre para um espectro ainda mais vivo. Ao somar Kung Fu, Tai Chi, Ballet e Jazz, a escola amplia o convite para as famílias do Jardim Garcia e de toda a região de Campinas: do rigor técnico à respiração que acalma, da força que protege à expressão que liberta.",
+      "Esse compromisso continua vivo na prática. Mesmo com a evolução para escola, a Hikari Do preserva o espírito comunitário que a fundou — por meio de bolsas de estudo (integrais ou parciais) para alunos em situação de vulnerabilidade, contrapartidas sociais e ações comunitárias abertas ao bairro, como oficinas, eventos solidários e encontros de saúde e movimento. Quando o aluno conquista espaço aqui, a comunidade inteira ganha.",
+      "Porque, no fim, o tatame e o palco falam a mesma língua quando há verdade. E quem entra na Hikari Do logo percebe que não está apenas escolhendo uma aula — está entrando em uma história que continua sendo escrita.",
+    ],
+  },
 
   beneficios: [
     {
@@ -445,7 +442,7 @@ export const site = {
     {
       pergunta: "Vocês têm aulas de dança?",
       resposta:
-        "Sim. Temos Ballet e Jazz, com turmas de baby class, infantil, juvenil e adulto, além de Fit Dance e Zumba. Peça os horários pelo WhatsApp.",
+        "Sim. Temos Ballet e Jazz, com turmas de baby class, infantil, juvenil e adulto. Peça os horários pelo WhatsApp.",
     },
     {
       pergunta: "Posso conhecer o espaço antes?",
@@ -493,7 +490,7 @@ export function recomendarModalidade(perfil: string, objetivo: string) {
     return "Judô";
   }
   if (perfil === "mulher") {
-    if (objetivo === "condicionamento") return "Zumba";
+    if (objetivo === "condicionamento") return "Jiu-Jitsu";
     if (objetivo === "disciplina") return "Kung Fu";
     return "Jiu-Jitsu";
   }
@@ -645,7 +642,7 @@ export function dadosEstruturados() {
         "@type": "WebPage",
         "@id": paginaId,
         url: `${base}/`,
-        name: `Artes marciais, Ballet, Jazz, Fit Dance e Zumba no Jardim Garcia, Campinas/SP | ${site.nome}`,
+        name: `Artes marciais, Ballet e Jazz no Jardim Garcia, Campinas/SP | ${site.nome}`,
         description: site.descricao,
         isPartOf: { "@id": siteId },
         about: { "@id": escolaId },
