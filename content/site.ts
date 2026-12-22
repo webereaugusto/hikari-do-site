@@ -218,8 +218,7 @@ export const site = {
       nome: "Tai Chi",
       descricao:
         "Movimentos lentos e contínuos do Taijiquan (Tai Chi Chuan). Trabalha equilíbrio, respiração, postura e concentração, para todas as idades.",
-      // Sem foto por enquanto: coloque public/img/tai-chi.webp e descomente a linha abaixo.
-      // imagem: "/img/tai-chi.webp",
+      imagem: "/img/tai-chi.webp",
       tags: ["Equilíbrio", "Respiração", "Bem-estar"],
       foco: "Calma, equilíbrio e corpo em movimento.",
     },
