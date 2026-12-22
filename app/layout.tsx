@@ -24,7 +24,7 @@ const brush = Knewave({
   display: "swap",
 });
 
-const titulo = `Jiu-Jitsu, Judô, Kung Fu, Muay Thai e Dança no Jardim Garcia, Campinas/SP | ${site.nome}`;
+const titulo = `Jiu-Jitsu, Judô, Kung Fu, Tai Chi e Dança no Jardim Garcia, Campinas/SP | ${site.nome}`;
 const base = urlDoSite();
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     "Jiu-Jitsu Campinas",
     "Judô Campinas",
     "Kung Fu Campinas",
-    "Muay Thai Campinas",
+    "Tai Chi Campinas",
     "artes marciais Jardim Garcia",
     "Jiu-Jitsu Jardim Garcia",
     "defesa pessoal Campinas",

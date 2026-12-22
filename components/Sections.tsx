@@ -112,7 +112,7 @@ export function Hero() {
               <span className="block whitespace-nowrap text-hero-orange">é pra todos.</span>
             </span>
             <span className="mt-5 block text-xl leading-snug font-extrabold text-white sm:text-2xl lg:text-xl xl:text-2xl">
-              Aulas de Jiu-Jitsu, Judô, Kung Fu e Muay Thai
+              Aulas de Jiu-Jitsu, Judô, Kung Fu e Tai Chi
             </span>
           </h1>
           <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">

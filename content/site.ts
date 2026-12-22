@@ -91,7 +91,7 @@ export const site = {
   nome: "Hikari Do",
   atividade: "Escola de artes marciais e atividades coletivas",
   descricao:
-    "Jiu-Jitsu, Judô, Kung Fu e Muay Thai, e também Ballet, Jazz, Fit Dance e Zumba, no Jardim Garcia, em Campinas/SP. Aulas na Associação de Moradores do Jardim Garcia, de segunda a sábado, com aula experimental.",
+    "Jiu-Jitsu, Judô, Kung Fu e Tai Chi, e também Ballet, Jazz, Fit Dance e Zumba, no Jardim Garcia, em Campinas/SP. Aulas na Associação de Moradores do Jardim Garcia, de segunda a sábado, com aula experimental.",
 
   whatsapp: {
     numero: whatsappNumero,
@@ -215,12 +215,13 @@ export const site = {
       foco: "Fluidez, bases firmes e mente presente.",
     },
     {
-      nome: "Muay Thai",
+      nome: "Tai Chi",
       descricao:
-        "Socos, chutes, joelhadas e cotoveladas. Um dos treinos que mais queimam calorias e ensinam defesa pessoal.",
-      imagem: "/img/muay-thai.webp",
-      tags: ["Condicionamento", "Queima calórica", "Defesa"],
-      foco: "Energia alta, fôlego e defesa pessoal.",
+        "Movimentos lentos e contínuos do Taijiquan (Tai Chi Chuan). Trabalha equilíbrio, respiração, postura e concentração, para todas as idades.",
+      // Sem foto por enquanto: coloque public/img/tai-chi.webp e descomente a linha abaixo.
+      // imagem: "/img/tai-chi.webp",
+      tags: ["Equilíbrio", "Respiração", "Bem-estar"],
+      foco: "Calma, equilíbrio e corpo em movimento.",
     },
   ] as Modalidade[],
 
@@ -289,7 +290,7 @@ export const site = {
   ],
 
   sobre:
-    "No Hikari Do você aprende artes marciais e dança com professores que acompanham cada aluno de perto: Jiu-Jitsu, Judô, Kung Fu e Muay Thai no tatame, e Ballet, Jazz, Fit Dance e Zumba nas atividades coletivas. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança, postura e defesa pessoal, e as crianças ganham disciplina, foco e coordenação.",
+    "No Hikari Do você aprende artes marciais e dança com professores que acompanham cada aluno de perto: Jiu-Jitsu, Judô, Kung Fu e Tai Chi no tatame, e Ballet, Jazz, Fit Dance e Zumba nas atividades coletivas. Tem turma para crianças, adolescentes e adultos, para meninas e meninos, do iniciante ao avançado. Você ganha condicionamento, autoconfiança, postura e defesa pessoal, e as crianças ganham disciplina, foco e coordenação.",
 
   beneficios: [
     {
@@ -366,7 +367,7 @@ export const site = {
       },
       {
         nome: "Camila S.",
-        detalhe: "aluna · Muay Thai",
+        detalhe: "aluna",
         texto:
           "Eu tinha receio de ser a única mulher na turma, mas fui super bem recebida. Hoje me sinto mais forte e muito mais segura.",
       },
@@ -488,17 +489,17 @@ export function linkWhatsAppQuiz(perfil: string, objetivo: string, modalidade: s
 export function recomendarModalidade(perfil: string, objetivo: string) {
   if (objetivo === "danca") return perfil === "adulto" ? "Jazz" : "Ballet";
   if (perfil === "crianca") {
-    if (objetivo === "condicionamento") return "Muay Thai";
+    if (objetivo === "condicionamento") return "Jiu-Jitsu";
     if (objetivo === "tecnica") return "Kung Fu";
     return "Judô";
   }
   if (perfil === "mulher") {
-    if (objetivo === "condicionamento") return "Muay Thai";
+    if (objetivo === "condicionamento") return "Zumba";
     if (objetivo === "disciplina") return "Kung Fu";
     return "Jiu-Jitsu";
   }
-  if (objetivo === "condicionamento") return "Muay Thai";
-  if (objetivo === "disciplina") return "Kung Fu";
+  if (objetivo === "condicionamento") return "Jiu-Jitsu";
+  if (objetivo === "disciplina") return "Tai Chi";
   if (objetivo === "tecnica") return "Jiu-Jitsu";
   return "Jiu-Jitsu";
 }
