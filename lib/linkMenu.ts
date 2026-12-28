@@ -25,9 +25,17 @@ async function lerBruto(): Promise<string> {
   }
 }
 
-/** Links do item "Links" do menu, na ordem de exibição. */
+/** Links do item "Links" do menu, na ordem de exibição.
+ *  Nunca lança: se a leitura (GitHub/arquivo) falhar, o menu só fica sem os links extras,
+ *  sem derrubar a página pública. */
 export async function lerLinksMenu(): Promise<LinksMenu> {
-  const bruto = await lerBruto();
+  let bruto: string;
+  try {
+    bruto = await lerBruto();
+  } catch (e) {
+    console.warn("[linkMenu] leitura falhou, usando menu vazio:", e instanceof Error ? e.message : e);
+    return [];
+  }
   if (!bruto) return [];
   try {
     return interpretarLinksMenu(JSON.parse(bruto));

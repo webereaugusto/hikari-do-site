@@ -9,6 +9,7 @@ import {
   type ColunasProfessores,
   type Professor,
 } from "@/content/site";
+import professoresBundle from "@/content/professores.json";
 import {
   ARQUIVO_PROFESSORES,
   PASTA_FOTOS_PROFESSORES,
@@ -37,7 +38,14 @@ async function lerBruto(): Promise<string> {
 }
 
 export async function lerCadastro(): Promise<CadastroProfessores> {
-  return lerCadastroProfessores(JSON.parse(await lerBruto()));
+  // Se a leitura ao vivo (GitHub/arquivo) falhar, cai para a lista embutida no build,
+  // para a seção de professores e a home não quebrarem por causa de credencial/rede.
+  try {
+    return lerCadastroProfessores(JSON.parse(await lerBruto()));
+  } catch (e) {
+    console.warn("[professores] leitura falhou, usando lista do build:", e instanceof Error ? e.message : e);
+    return lerCadastroProfessores(professoresBundle);
+  }
 }
 
 export async function listarProfessores(): Promise<Professor[]> {
