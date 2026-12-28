@@ -113,6 +113,7 @@ export const site = {
     semana: true,
     professores: true,
     beneficios: true,
+    inclusao: true,
     depoimentos: true,
     galeria: true,
     turma: true,
@@ -288,6 +289,31 @@ export const site = {
     ],
   },
 
+  // Chamada inclusiva: deixa claro que a escola acolhe e adapta o treino.
+  inclusao: {
+    eyebrow: "Escola inclusiva",
+    titulo: "O tatame é pra todos,",
+    destaque: "sem exceção.",
+    texto:
+      "Acreditamos que artes marciais e dança fazem bem para qualquer pessoa. Por isso recebemos alunos neurodivergentes e pessoas com deficiência física ou intelectual, adaptando o treino para cada um evoluir no seu ritmo, com respeito, paciência e acolhimento.",
+    itens: [
+      {
+        titulo: "Neurodivergentes",
+        texto: "Autismo, TDAH e outros perfis são bem-vindos, com aulas previsíveis e estímulo no ritmo certo.",
+      },
+      {
+        titulo: "Deficiência física",
+        texto: "Movimentos e exercícios adaptados às possibilidades de cada aluno, sempre com segurança.",
+      },
+      {
+        titulo: "Deficiência intelectual",
+        texto: "Instruções claras e acompanhamento próximo, celebrando cada conquista no tatame ou na dança.",
+      },
+    ],
+    nota: "Conte um pouco sobre o aluno pelo WhatsApp e orientamos a melhor turma e os cuidados necessários.",
+    botao: "Falar sobre inclusão no WhatsApp",
+  },
+
   beneficios: [
     {
       id: "criancas",
@@ -445,6 +471,11 @@ export const site = {
         "Sim. Temos Ballet e Jazz, com turmas de baby class, infantil, juvenil e adulto. Peça os horários pelo WhatsApp.",
     },
     {
+      pergunta: "Vocês atendem pessoas neurodivergentes ou com deficiência?",
+      resposta:
+        "Sim. Recebemos alunos neurodivergentes (como autismo e TDAH) e pessoas com deficiência física ou intelectual, adaptando o treino ao ritmo de cada um. Conte sobre o aluno pelo WhatsApp e orientamos a melhor turma e os cuidados necessários.",
+    },
+    {
       pergunta: "Posso conhecer o espaço antes?",
       resposta: "Pode. Combine uma visita pelo WhatsApp e venha conhecer o espaço e a turma.",
     },
@@ -454,6 +485,8 @@ export const site = {
     experimental: "Olá! Vim pelo site do Hikari Do e quero agendar uma aula experimental.",
     visita: "Olá! Vim pelo site do Hikari Do e quero agendar uma visita para conhecer o espaço.",
     geral: "Olá! Vim pelo site do Hikari Do e quero mais informações.",
+    inclusao:
+      "Olá! Vim pelo site do Hikari Do. Quero saber sobre aulas para uma pessoa neurodivergente ou com deficiência.",
   },
 };
 
@@ -576,6 +609,12 @@ export function resumoEmTexto() {
     linhas.push(`- ${b.publico}: ${b.itens.join("; ")}.`);
   }
   linhas.push("");
+  linhas.push("## Inclusão");
+  linhas.push(`- ${site.inclusao.texto}`);
+  for (const it of site.inclusao.itens) {
+    linhas.push(`- ${it.titulo}: ${it.texto}`);
+  }
+  linhas.push("");
   linhas.push("## Local e acesso");
   for (const a of site.acesso) {
     linhas.push(`- ${a.titulo}: ${a.texto}`);
@@ -600,6 +639,7 @@ export function resumoEmTexto() {
   linhas.push(`- [Atividades coletivas](${base}/#atividades)`);
   linhas.push(`- [Professores](${base}/#professores)`);
   linhas.push(`- [Benefícios](${base}/#beneficios)`);
+  linhas.push(`- [Inclusão](${base}/#inclusao)`);
   linhas.push(`- [Aula experimental](${base}/#experimental)`);
   linhas.push(`- [Nossa turma](${base}/#turma)`);
   linhas.push(`- [Região](${base}/#regiao)`);

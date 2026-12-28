@@ -13,11 +13,12 @@ const SUGESTOES = ["Como funciona a aula experimental?", "Onde fica a escola?", 
 
 const CELULAR = "(max-width: 639px)";
 
-const MARCADOR = /\[WHATSAPP(?::(experimental|visita|geral))?\]/g;
+const MARCADOR = /\[WHATSAPP(?::(experimental|visita|geral|inclusao))?\]/g;
 const ROTULOS: Record<MensagemWhatsApp, string> = {
   experimental: "Agendar aula experimental",
   visita: "Agendar uma visita",
   geral: "Falar no WhatsApp",
+  inclusao: "Falar sobre inclusão no WhatsApp",
 };
 
 /** Separa o texto da resposta do marcador que vira botão de WhatsApp. */

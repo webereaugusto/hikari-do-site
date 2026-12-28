@@ -13,6 +13,7 @@ import {
   Galeria,
   Header,
   Hero,
+  Inclusao,
   Onde,
   Professores,
   Regiao,
@@ -36,6 +37,7 @@ export default function Page() {
         {s.semana && <Semana />}
         {s.professores && <Professores />}
         {s.beneficios && <BeneficiosTabs />}
+        {s.inclusao && <Inclusao />}
         {s.depoimentos && <Depoimentos />}
         {s.galeria && <Galeria />}
         {s.experimental && <Experimental />}

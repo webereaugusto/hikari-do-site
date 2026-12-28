@@ -20,7 +20,7 @@ function WhatsAppButton({
   className = "btn btn-primary",
   href,
 }: {
-  tipo?: "experimental" | "visita" | "geral";
+  tipo?: "experimental" | "visita" | "geral" | "inclusao";
   children: React.ReactNode;
   className?: string;
   href?: string;
@@ -196,6 +196,45 @@ export function Sobre() {
               </Reveal>
             ))}
           </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function Inclusao() {
+  const inc = site.inclusao;
+  return (
+    <section id="inclusao" className="section-paper relative overflow-hidden py-20 md:py-28" aria-labelledby="inclusao-titulo">
+      <div className={container}>
+        <Reveal className="max-w-3xl">
+          <p className="eyebrow">{inc.eyebrow}</p>
+          <h2 id="inclusao-titulo" className="title mt-3">
+            {inc.titulo} <span className="title-accent">{inc.destaque}</span>
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-stone-700 md:text-lg">{inc.texto}</p>
+        </Reveal>
+        <ul className="mt-10 grid gap-5 sm:grid-cols-3">
+          {inc.itens.map((it, i) => (
+            <Reveal
+              as="li"
+              key={it.titulo}
+              delay={i * 80}
+              className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm"
+            >
+              <h3 className="font-display text-xl font-black tracking-tight text-charcoal uppercase italic">
+                {it.titulo}
+              </h3>
+              <span className="mt-2 block h-1 w-12 bg-hero-orange" aria-hidden />
+              <p className="mt-4 text-sm leading-relaxed text-stone-600">{it.texto}</p>
+            </Reveal>
+          ))}
+        </ul>
+        <Reveal className="mt-8" delay={160}>
+          <p className="max-w-2xl text-sm leading-relaxed text-stone-600">{inc.nota}</p>
+          <WhatsAppButton tipo="inclusao" className="btn btn-primary mt-4">
+            {inc.botao}
+          </WhatsAppButton>
         </Reveal>
       </div>
     </section>
