@@ -152,7 +152,7 @@ export async function testarChatbot(pergunta: string): Promise<Resultado<string>
       model: ia.model,
       instructions: montarInstrucoes(config),
       messages: [{ role: "user", content: pergunta.slice(0, 1200) }],
-      maxOutputTokens: 1200,
+      maxOutputTokens: 2500,
       ...ia.extras,
     });
     return { ok: true, dados: text };

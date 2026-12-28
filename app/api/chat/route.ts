@@ -82,7 +82,8 @@ export async function POST(req: Request) {
     model: ia.model,
     instructions: montarInstrucoes(config),
     messages: mensagens,
-    maxOutputTokens: 1200,
+    // Folga para modelos de raciocínio: com pouco limite eles gastam tudo "pensando" e devolvem vazio.
+    maxOutputTokens: 2500,
     ...ia.extras,
     onError: ({ error }) => console.error("[chat]", error),
   });
